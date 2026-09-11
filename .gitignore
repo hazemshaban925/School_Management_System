@@ -1,0 +1,54 @@
+# Build folders
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# ASP.NET Core secrets
+appsettings.Development.json
+appsettings.Local.json
+
+# User secrets
+secrets.json
+
+# Rider
+.idea/
+
+# Publish output
+publish/
+
+# Entity Framework bundle
+efbundle
+
+# NuGet packages
+packages/
+
+# Test results
+TestResults/
+
+# Coverage reports
+coverage/
+coverage-report/
+
+# Node
+node_modules/
+dist/
+
+# Environment files
+.env
+.env.*
+
+# Publish profiles
+Properties/PublishProfiles/
