@@ -91,6 +91,30 @@ namespace School_Management_System.Data
                 .WithMany(t => t.Subjects)
                 .HasForeignKey(s => s.TeacherId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Seed Roles
+            modelBuilder.Entity<Role>().HasData(
+                new Role
+                {
+                    Id = 1,
+                    Name = "Student"
+                },
+                new Role
+                {
+                    Id = 2,
+                    Name = "Parent"
+                },
+                new Role
+                {
+                    Id = 3,
+                    Name = "Teacher"
+                },
+                new Role
+                {
+                    Id = 4,
+                    Name = "Admin"
+                }
+            );
         }
     }
 }

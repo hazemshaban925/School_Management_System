@@ -1,0 +1,96 @@
+using Microsoft.AspNetCore.Mvc;
+using School_Management_System.Data;
+using School_Management_System.Models;
+using School_Management_System.ViewModels;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace School_Management_System.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public AccountController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public IActionResult Login()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Login(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            string passwordHash = HashPassword(model.Password);
+
+            var user = _context.Users.FirstOrDefault(x =>
+                x.Email == model.Email &&
+                x.PasswordHash == passwordHash);
+
+            if (user == null)
+            {
+                ModelState.AddModelError("", "Invalid Email or Password");
+                return View(model);
+            }
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        public IActionResult Register()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Register(RegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            if (_context.Users.Any(x => x.Email == model.Email))
+            {
+                ModelState.AddModelError("", "Email already exists");
+                return View(model);
+            }
+
+            int roleId = model.UserType switch
+            {
+                "Student" => 1,
+                "Parent" => 2,
+                _ => 1
+            };
+
+            var user = new User
+            {
+                FullName = model.FullName,
+                Email = model.Email,
+                Phone = model.Phone,
+                PasswordHash = HashPassword(model.Password),
+                CreatedAt = DateTime.Now,
+                IsActive = true,
+                RoleId = roleId
+            };
+
+            _context.Users.Add(user);
+            _context.SaveChanges();
+
+            return RedirectToAction("Login");
+        }
+
+        private string HashPassword(string password)
+        {
+            using var sha = SHA256.Create();
+
+            var bytes = sha.ComputeHash(
+                Encoding.UTF8.GetBytes(password));
+
+            return Convert.ToBase64String(bytes);
+        }
+    }
+}

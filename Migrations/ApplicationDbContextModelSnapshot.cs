@@ -250,6 +250,28 @@ namespace School_Management_System.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Roles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Student"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Parent"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Teacher"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Admin"
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Student", b =>
