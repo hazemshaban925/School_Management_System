@@ -1,8 +1,53 @@
-﻿@{
+﻿@*@{
     ViewData["Title"] = "Home Page";
 }
 
 <div class="text-center">
     <h1 class="display-4">Welcome</h1>
     <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>*@
+
+
+
+@{
+    ViewData["Title"] = "Greenwood Academy";
+}
+
+<div class="hero-section text-center py-5 bg-light rounded-3 mb-5">
+    <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 rounded-pill">Ranked #1 Private School in the Region</span>
+    <h1 class="display-3 fw-bold text-dark mb-3">Shaping Tomorrow's<br />Leaders Today</h1>
+    <p class="lead text-secondary mx-auto max-w-2xl mb-4" style="max-width: 600px;">
+        A premier educational institution committed to academic excellence, character development, and preparing students for a rapidly evolving world.
+    </p>
+    <div class="d-flex justify-content-center gap-3">
+        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4">Enroll Now</a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg px-4">Access Portal &rarr;</a>
+    </div>
+</div>
+
+<div class="row text-center g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h2 class="fw-bold text-primary display-6">1,200+</h2>
+            <p class="text-muted mb-0">Students Enrolled</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h2 class="fw-bold text-warning display-6">85+</h2>
+            <p class="text-muted mb-0">Expert Teachers</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h2 class="fw-bold text-success display-6">40+</h2>
+            <p class="text-muted mb-0">Subjects Offered</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h2 class="fw-bold text-info display-6">98%</h2>
+            <p class="text-muted mb-0">Graduation Rate</p>
+        </div>
+    </div>
 </div>
