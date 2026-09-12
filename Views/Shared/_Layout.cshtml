@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-100">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -57,123 +57,212 @@
             }
     </style>
 </head>
-<body class="bg-light d-flex flex-column min-vh-100 p-0 m-0">
+<body class="bg-light h-100 p-0 m-0 overflow-hidden">
 
     @{
         var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
-        bool hideTopNav = currentController == "Dashboard" || currentController == "Students" || (ViewData["HideTopNavbar"] as bool? == true);
+        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+
+        bool isHomePage = (currentController == "Home" && currentAction == "Index") || string.IsNullOrEmpty(currentController);
+
+        bool isFixedSidebarPage = currentController == "Dashboard"
+                                       || currentController == "Students"
+                                       || currentController == "Teachers"
+                                       || currentController == "Classes"
+                                       || currentController == "Announcements"
+                                       || currentController == "Account"
+                                       || (ViewData["HideTopNavbar"] as bool? == true);
     }
 
-    <!-- Top Navigation Bar (Hidden on Dashboard and Students pages) -->
-    @if (!hideTopNav)
+    @if (isFixedSidebarPage)
     {
-        <nav class="navbar navbar-expand-lg navbar-dark px-4 shadow-sm sticky-top" style="background-color: #1E3A8A;">
-            <div class="container-fluid">
-                <!-- Brand Icon Button (White Logo) -->
-                <button class="brand-toggle-btn me-4" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarDrawer" aria-controls="sidebarDrawer" title="Click to open navigation drawer">
-                    <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
-                    <span class="fs-4 fw-bold text-white">SchoolMvc</span>
-                </button>
+        <!-- FIXED SIDEBAR DASHBOARD LAYOUT CONTAINER -->
+        <div class="d-flex h-100 w-100 overflow-hidden">
 
-                <!-- Mobile Toggle Button -->
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbarContent" aria-controls="topNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+            <!-- Fixed Permanent Sidebar -->
+            <aside class="sidebar-drawer flex-shrink-0 h-100 d-flex flex-column p-3 text-white border-end border-primary-subtle" style="width: 260px; position: sticky; top: 0; left: 0; z-index: 1000;">
 
-                <!-- Top Navigation Content -->
-                <div class="collapse navbar-collapse" id="topNavbarContent">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link text-white fw-medium px-3" href="#features">Features</a>
+                <!-- Brand Logo Link to Home -->
+                <a href="@Url.Action("Index", "Home")" class="d-flex align-items-center mb-4 px-2 pt-2 text-decoration-none text-white" title="Go to Home Page">
+                    <i class="fa-solid fa-graduation-cap fa-2x me-2"></i>
+                    <h5 class="fw-bold mb-0">SchoolMvc</h5>
+                </a>
+
+                <ul class="nav nav-pills sidebar-nav flex-column mb-auto">
+                    <li class="nav-item mb-1">
+                        <a href="@Url.Action("Admin", "Dashboard")" class="nav-link @(currentController == "Dashboard" ? "active" : "")">
+                            <i class="fa-solid fa-chart-line me-2 w-25"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-1">
+                        <a href="@Url.Action("Index", "Students")" class="nav-link @(currentController == "Students" ? "active" : "")">
+                            <i class="fa-solid fa-user-graduate me-2 w-25"></i> Students
+                        </a>
+                    </li>
+                    <li class="nav-item mb-1">
+                        <a href="@Url.Action("Index", "Teachers")" class="nav-link @(currentController == "Teachers" ? "active" : "")">
+                            <i class="fa-solid fa-chalkboard-user me-2 w-25"></i> Teachers
+                        </a>
+                    </li>
+                    <li class="nav-item mb-1">
+                        <a href="@Url.Action("Index", "Classes")" class="nav-link @(currentController == "Classes" ? "active" : "")">
+                            <i class="fa-solid fa-book-open me-2 w-25"></i> Classes & Subjects
+                        </a>
+                    </li>
+                    <li class="nav-item mb-1">
+                        <a href="@Url.Action("Index", "Announcements")" class="nav-link @(currentController == "Announcements" ? "active" : "")">
+                            <i class="fa-solid fa-bullhorn me-2 w-25"></i> Announcements
+                        </a>
+                    </li>
+                    <li class="nav-item mb-1">
+                        <a href="@Url.Action("Profile", "Account")" class="nav-link @(currentController == "Account" ? "active" : "")">
+                            <i class="fa-solid fa-gear me-2 w-25"></i> Settings
+                        </a>
+                    </li>
+                </ul>
+
+                <hr class="border-light opacity-25">
+
+                <!-- User Profile Footer -->
+                <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                    <div class="d-flex align-items-center">
+                        <img src="https://via.placeholder.com/38" alt="Avatar" class="rounded-circle me-2" width="38" height="38">
+                        <div>
+                            <div class="fw-bold small">Sarah Jenkins</div>
+                            <small class="text-light opacity-75 d-block" style="font-size: 11px;">Administrator</small>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Scrollable Viewport Main Content -->
+            <main role="main" class="flex-grow-1 h-100 overflow-y-auto overflow-x-hidden p-3 p-md-4">
+                @RenderBody()
+            </main>
+
+        </div>
+    }
+    else
+    {
+        <!-- DEFAULT PUBLIC LAYOUT WITH TOP NAVBAR & OFF-CANVAS -->
+        <div class="d-flex flex-column h-100 w-100 overflow-y-auto">
+            <nav class="navbar navbar-expand-lg navbar-dark px-4 shadow-sm sticky-top" style="background-color: #1E3A8A;">
+                <div class="container-fluid">
+
+                    @if (isHomePage)
+                    {
+                        <!-- On Home Page: Opens Sidebar Drawer -->
+                        <button class="brand-toggle-btn me-4" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarDrawer" aria-controls="sidebarDrawer" title="Click to open navigation drawer">
+                            <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
+                            <span class="fs-4 fw-bold text-white">SchoolMvc</span>
+                        </button>
+                    }
+                    else
+                    {
+                        <!-- On Other Pages: Redirects to Home -->
+                        <a href="@Url.Action("Index", "Home")" class="d-flex align-items-center text-decoration-none me-4" title="Go to Home Page">
+                            <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
+                            <span class="fs-4 fw-bold text-white">SchoolMvc</span>
+                        </a>
+                    }
+
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbarContent" aria-controls="topNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="topNavbarContent">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-medium px-3" href="#features">Features</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-medium px-3" href="#teachers">Teachers</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-medium px-3" href="#news">News</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white fw-medium px-3" href="#contact">Contact</a>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex align-items-center text-white">
+                            <img src="https://via.placeholder.com/35" alt="User Avatar" class="rounded-circle me-2" width="35" height="35">
+                            <div class="me-3 d-none d-sm-block">
+                                <span class="fw-bold d-block" style="font-size: 14px;">Sarah Jenkins</span>
+                                <small class="text-white-50 d-block" style="font-size: 11px;">Administrator</small>
+                            </div>
+                            <a href="@Url.Action("SignIn", "Account")" class="btn btn-outline-light btn-sm ms-2">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Off-Canvas Drawer Navigation for Public Pages -->
+            <div class="offcanvas offcanvas-start sidebar-drawer text-white" tabindex="-1" id="sidebarDrawer" aria-labelledby="sidebarDrawerLabel">
+                <div class="offcanvas-header border-bottom border-secondary">
+                    <a href="@Url.Action("Index", "Home")" class="d-flex align-items-center text-decoration-none text-white">
+                        <i class="fa-solid fa-graduation-cap fa-2x me-2"></i>
+                        <h5 class="offcanvas-title fw-bold" id="sidebarDrawerLabel">SchoolMvc</h5>
+                    </a>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                </div>
+                <div class="offcanvas-body d-flex flex-column p-3">
+                    <ul class="nav nav-pills sidebar-nav flex-column mb-auto">
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Admin", "Dashboard")" class="nav-link">
+                                <i class="fa-solid fa-chart-line me-2 w-25"></i> Dashboard
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white fw-medium px-3" href="#teachers">Teachers</a>
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Index", "Students")" class="nav-link">
+                                <i class="fa-solid fa-user-graduate me-2 w-25"></i> Students
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white fw-medium px-3" href="#news">News</a>
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Index", "Teachers")" class="nav-link">
+                                <i class="fa-solid fa-chalkboard-user me-2 w-25"></i> Teachers
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-white fw-medium px-3" href="#contact">Contact</a>
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Index", "Classes")" class="nav-link">
+                                <i class="fa-solid fa-book-open me-2 w-25"></i> Classes & Subjects
+                            </a>
+                        </li>
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Index", "Announcements")" class="nav-link">
+                                <i class="fa-solid fa-bullhorn me-2 w-25"></i> Announcements
+                            </a>
+                        </li>
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Profile", "Account")" class="nav-link">
+                                <i class="fa-solid fa-gear me-2 w-25"></i> Settings
+                            </a>
                         </li>
                     </ul>
 
-                    <!-- User Profile & Logout Action -->
-                    <div class="d-flex align-items-center text-white">
-                        <img src="https://via.placeholder.com/35" alt="User Avatar" class="rounded-circle me-2" width="35" height="35">
-                        <div class="me-3 d-none d-sm-block">
-                            <span class="fw-bold d-block" style="font-size: 14px;">Sarah Jenkins</span>
-                            <small class="text-white-50 d-block" style="font-size: 11px;">Administrator</small>
+                    <hr class="border-light opacity-25">
+
+                    <div class="d-flex align-items-center justify-content-between px-2">
+                        <div class="d-flex align-items-center">
+                            <img src="https://via.placeholder.com/38" alt="Avatar" class="rounded-circle me-2" width="38" height="38">
+                            <div>
+                                <div class="fw-bold small">Sarah Jenkins</div>
+                                <small class="text-light opacity-75 d-block" style="font-size: 11px;">Administrator</small>
+                            </div>
                         </div>
-                        <a href="@Url.Action("SignIn", "Account")" class="btn btn-outline-light btn-sm ms-2">
-                            <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
-                        </a>
                     </div>
                 </div>
             </div>
-        </nav>
+
+            <!-- Main Content Container for Public Pages -->
+            <main role="main" class="flex-grow-1">
+                @RenderBody()
+            </main>
+        </div>
     }
-
-    <!-- Off-Canvas Sidebar Navigation -->
-    <div class="offcanvas offcanvas-start sidebar-drawer text-white" tabindex="-1" id="sidebarDrawer" aria-labelledby="sidebarDrawerLabel">
-        <div class="offcanvas-header border-bottom border-secondary">
-            <div class="d-flex align-items-center">
-                <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
-                <h5 class="offcanvas-title fw-bold text-white" id="sidebarDrawerLabel">SchoolMvc</h5>
-            </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body d-flex flex-column p-3">
-            <ul class="nav nav-pills sidebar-nav flex-column mb-auto">
-                <li class="nav-item mb-1">
-                    <a href="@Url.Action("Index", "Dashboard")" class="nav-link @(currentController == "Dashboard" ? "active" : "")">
-                        <i class="fa-solid fa-chart-line me-2 w-25"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item mb-1">
-                    <a href="@Url.Action("Index", "Students")" class="nav-link @(currentController == "Students" ? "active" : "")">
-                        <i class="fa-solid fa-user-graduate me-2 w-25"></i> Students
-                    </a>
-                </li>
-                <li class="nav-item mb-1">
-                    <a href="#teachers" class="nav-link" data-bs-dismiss="offcanvas">
-                        <i class="fa-solid fa-chalkboard-user me-2 w-25"></i> Teachers
-                    </a>
-                </li>
-                <li class="nav-item mb-1">
-                    <a href="@Url.Action("Index", "Attendance")" class="nav-link @(currentController == "Attendance" ? "active" : "")">
-                        <i class="fa-solid fa-calendar-check me-2 w-25"></i> Attendance
-                    </a>
-                </li>
-                <li class="nav-item mb-1">
-                    <a href="#news" class="nav-link" data-bs-dismiss="offcanvas">
-                        <i class="fa-solid fa-bullhorn me-2 w-25"></i> Announcements
-                    </a>
-                </li>
-                <li class="nav-item mb-1">
-                    <a href="@Url.Action("Profile", "Account")" class="nav-link @(currentController == "Account" ? "active" : "")">
-                        <i class="fa-solid fa-gear me-2 w-25"></i> Settings
-                    </a>
-                </li>
-            </ul>
-
-            <hr class="border-light opacity-25">
-
-            <div class="d-flex align-items-center justify-content-between px-2">
-                <div class="d-flex align-items-center">
-                    <img src="https://via.placeholder.com/38" alt="Avatar" class="rounded-circle me-2" width="38" height="38">
-                    <div>
-                        <div class="fw-bold small">Sarah Jenkins</div>
-                        <small class="text-light opacity-75 d-block" style="font-size: 11px;">Administrator</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Content Container -->
-    <main role="main" class="flex-grow-1">
-        @RenderBody()
-    </main>
 
     <!-- JavaScript Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
