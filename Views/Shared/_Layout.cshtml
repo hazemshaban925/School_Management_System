@@ -3,49 +3,180 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Greenwood Academy</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] - SchoolMvc</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+            .sidebar-drawer {
+                width: 260px;
+                background-color: #1E3A8A;
+            }
+
+            .brand-toggle-btn {
+                background: transparent;
+                border: none;
+                color: #ffffff;
+                cursor: pointer;
+                padding: 0;
+                display: flex;
+                align-items: center;
+            }
+
+                .brand-toggle-btn:focus {
+                    outline: none;
+                }
+
+            .sidebar-nav .nav-link {
+                color: rgba(255, 255, 255, 0.85) !important;
+                border-radius: 8px;
+                padding: 10px 14px;
+                transition: all 0.25s ease-in-out;
+            }
+
+                .sidebar-nav .nav-link:hover {
+                    background-color: rgba(255, 255, 255, 0.15) !important;
+                    color: #ffffff !important;
+                    transform: translateX(4px);
+                }
+
+                .sidebar-nav .nav-link.active {
+                    background-color: #2563EB !important;
+                    color: #ffffff !important;
+                    font-weight: 600;
+                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                }
+
+            html {
+                scroll-behavior: smooth;
+            }
+    </style>
 </head>
-<body class="d-flex flex-column min-vh-100">
-    <header class="sticky-top bg-white border-bottom shadow-sm">
-        <nav class="navbar navbar-expand-lg navbar-light py-3">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
-                    <div class="bg-primary text-white rounded-3 p-2 d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px;">
-                        GA
-                    </div>
-                    <div>
-                        <div class="fw-bold fs-5 text-dark lh-1">Greenwood Academy</div>
-                        <small class="text-muted fs-7">Excellence in Education</small>
-                    </div>
-                </a>
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+<body class="bg-light d-flex flex-column min-vh-100 p-0 m-0">
+
+    @{
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        bool hideTopNav = currentController == "Dashboard" || currentController == "Students" || (ViewData["HideTopNavbar"] as bool? == true);
+    }
+
+    <!-- Top Navigation Bar (Hidden on Dashboard and Students pages) -->
+    @if (!hideTopNav)
+    {
+        <nav class="navbar navbar-expand-lg navbar-dark px-4 shadow-sm sticky-top" style="background-color: #1E3A8A;">
+            <div class="container-fluid">
+                <!-- Brand Icon Button (White Logo) -->
+                <button class="brand-toggle-btn me-4" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarDrawer" aria-controls="sidebarDrawer" title="Click to open navigation drawer">
+                    <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
+                    <span class="fs-4 fw-bold text-white">SchoolMvc</span>
+                </button>
+
+                <!-- Mobile Toggle Button -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbarContent" aria-controls="topNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarContent">
-                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-semibold">
-                        <li class="nav-item"><a class="nav-link text-dark px-3" href="/#features">Features</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark px-3" href="/#teachers">Teachers</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark px-3" href="/#news">News</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark px-3" href="/#contact">Contact</a></li>
+
+                <!-- Top Navigation Content -->
+                <div class="collapse navbar-collapse" id="topNavbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-medium px-3" href="#features">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-medium px-3" href="#teachers">Teachers</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-medium px-3" href="#news">News</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-medium px-3" href="#contact">Contact</a>
+                        </li>
                     </ul>
-                    <div class="d-flex align-items-center gap-2">
-                        <a class="btn btn-link text-dark text-decoration-none fw-semibold px-3" asp-controller="Account" asp-action="Login">Login</a>
-                        <a class="btn btn-primary fw-semibold px-4 rounded-3 shadow-sm" asp-controller="Account" asp-action="Register">Register</a>
+
+                    <!-- User Profile & Logout Action -->
+                    <div class="d-flex align-items-center text-white">
+                        <img src="https://via.placeholder.com/35" alt="User Avatar" class="rounded-circle me-2" width="35" height="35">
+                        <div class="me-3 d-none d-sm-block">
+                            <span class="fw-bold d-block" style="font-size: 14px;">Sarah Jenkins</span>
+                            <small class="text-white-50 d-block" style="font-size: 11px;">Administrator</small>
+                        </div>
+                        <a href="@Url.Action("SignIn", "Account")" class="btn btn-outline-light btn-sm ms-2">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                        </a>
                     </div>
                 </div>
             </div>
         </nav>
-    </header>
+    }
 
+    <!-- Off-Canvas Sidebar Navigation -->
+    <div class="offcanvas offcanvas-start sidebar-drawer text-white" tabindex="-1" id="sidebarDrawer" aria-labelledby="sidebarDrawerLabel">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <div class="d-flex align-items-center">
+                <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
+                <h5 class="offcanvas-title fw-bold text-white" id="sidebarDrawerLabel">SchoolMvc</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-3">
+            <ul class="nav nav-pills sidebar-nav flex-column mb-auto">
+                <li class="nav-item mb-1">
+                    <a href="@Url.Action("Index", "Dashboard")" class="nav-link @(currentController == "Dashboard" ? "active" : "")">
+                        <i class="fa-solid fa-chart-line me-2 w-25"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item mb-1">
+                    <a href="@Url.Action("Index", "Students")" class="nav-link @(currentController == "Students" ? "active" : "")">
+                        <i class="fa-solid fa-user-graduate me-2 w-25"></i> Students
+                    </a>
+                </li>
+                <li class="nav-item mb-1">
+                    <a href="#teachers" class="nav-link" data-bs-dismiss="offcanvas">
+                        <i class="fa-solid fa-chalkboard-user me-2 w-25"></i> Teachers
+                    </a>
+                </li>
+                <li class="nav-item mb-1">
+                    <a href="@Url.Action("Index", "Attendance")" class="nav-link @(currentController == "Attendance" ? "active" : "")">
+                        <i class="fa-solid fa-calendar-check me-2 w-25"></i> Attendance
+                    </a>
+                </li>
+                <li class="nav-item mb-1">
+                    <a href="#news" class="nav-link" data-bs-dismiss="offcanvas">
+                        <i class="fa-solid fa-bullhorn me-2 w-25"></i> Announcements
+                    </a>
+                </li>
+                <li class="nav-item mb-1">
+                    <a href="@Url.Action("Profile", "Account")" class="nav-link @(currentController == "Account" ? "active" : "")">
+                        <i class="fa-solid fa-gear me-2 w-25"></i> Settings
+                    </a>
+                </li>
+            </ul>
+
+            <hr class="border-light opacity-25">
+
+            <div class="d-flex align-items-center justify-content-between px-2">
+                <div class="d-flex align-items-center">
+                    <img src="https://via.placeholder.com/38" alt="Avatar" class="rounded-circle me-2" width="38" height="38">
+                    <div>
+                        <div class="fw-bold small">Sarah Jenkins</div>
+                        <small class="text-light opacity-75 d-block" style="font-size: 11px;">Administrator</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
     <main role="main" class="flex-grow-1">
         @RenderBody()
     </main>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- JavaScript Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
