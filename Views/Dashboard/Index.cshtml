@@ -1,0 +1,50 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1 text-dark">Admin Dashboard</h2>
+            <p class="text-muted mb-0">Overview of your school's current activity and metrics.</p>
+        </div>
+        <span class="badge bg-primary px-3 py-2 rounded-pill fs-6 fw-semibold">Role: Admin</span>
+    </div>
+
+    <!-- Stat Cards Grid -->
+    <div class="row g-4 mb-5">
+        <!-- Students Card -->
+        <div class="col-md-3">
+            <div class="card border-0 border-start border-primary border-4 shadow-sm rounded-3 p-4 bg-white h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Students</div>
+                <div class="display-5 fw-bold text-dark mt-2 mb-0">@Model.TotalStudents</div>
+            </div>
+        </div>
+
+        <!-- Teachers Card -->
+        <div class="col-md-3">
+            <div class="card border-0 border-start border-warning border-4 shadow-sm rounded-3 p-4 bg-white h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Teachers</div>
+                <div class="display-5 fw-bold text-dark mt-2 mb-0">@Model.TotalTeachers</div>
+            </div>
+        </div>
+
+        <!-- Classes Card -->
+        <div class="col-md-3">
+            <div class="card border-0 border-start border-success border-4 shadow-sm rounded-3 p-4 bg-white h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Classes</div>
+                <div class="display-5 fw-bold text-dark mt-2 mb-0">@Model.TotalClasses</div>
+            </div>
+        </div>
+
+        <!-- Subjects Card -->
+        <div class="col-md-3">
+            <div class="card border-0 border-start border-info border-4 shadow-sm rounded-3 p-4 bg-white h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Subjects</div>
+                <div class="display-5 fw-bold text-dark mt-2 mb-0">@Model.TotalSubjects</div>
+            </div>
+        </div>
+    </div>
+</div>

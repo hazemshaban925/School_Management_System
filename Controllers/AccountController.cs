@@ -16,6 +16,7 @@ namespace School_Management_System.Controllers
             _context = context;
         }
 
+        [HttpGet]
         public IActionResult Login()
         {
             return View();
@@ -42,6 +43,7 @@ namespace School_Management_System.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [HttpGet]
         public IActionResult Register()
         {
             return View();
@@ -79,6 +81,8 @@ namespace School_Management_System.Controllers
 
             _context.Users.Add(user);
             _context.SaveChanges();
+
+            TempData["SuccessMessage"] = "Account created successfully";
 
             return RedirectToAction("Login");
         }
