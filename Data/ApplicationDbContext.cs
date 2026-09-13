@@ -91,6 +91,97 @@ namespace School_Management_System.Data
                 .WithMany(t => t.Subjects)
                 .HasForeignKey(s => s.TeacherId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+
+
+
+
+            // Seed Roles
+            modelBuilder.Entity<Role>().HasData(
+                new Role { Id = 1, Name = "Admin" },
+                new Role { Id = 2, Name = "Teacher" },
+                new Role { Id = 3, Name = "Student" },
+                new Role { Id = 4, Name = "Parent" }
+            );
+            // Seed Users
+            modelBuilder.Entity<User>().HasData(
+                new User
+                {
+                    Id = 1,
+                    RoleId = 1,
+                    FullName = "Alex Mercer",
+                    Email = "alex.mercer@schoolmvc.edu",
+                    PasswordHash = "Admin123!",
+                    Phone = "123-456-7890",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 2,
+                    RoleId = 2,
+                    FullName = "John Doe",
+                    Email = "john.doe@schoolmvc.edu",
+                    PasswordHash = "Teacher123!",
+                    Phone = "123-456-7891",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 3,
+                    RoleId = 3,
+                    FullName = "Sarah Jenkins",
+                    Email = "sarah.j@example.com",
+                    PasswordHash = "Student123!",
+                    Phone = "123-456-7892",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 4,
+                    RoleId = 4,
+                    FullName = "Robert Jenkins",
+                    Email = "robert.j@example.com",
+                    PasswordHash = "Parent123!",
+                    Phone = "123-456-7893",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                }
+            );
+
+            // Seed Classes
+            modelBuilder.Entity<Class>().HasData(
+                new Class { Id = 1, Name = "10-A", GradeLevel = "10th Grade" }
+            );
+
+            // Seed Teacher (Uses Specialization instead of Department/Names)
+            modelBuilder.Entity<Teacher>().HasData(
+                new Teacher { Id = 1, UserId = 2, Specialization = "Mathematics" }
+            );
+
+            // Seed Student (Uses StudentCode, DateOfBirth, ClassId instead of GradeLevel/Names)
+            modelBuilder.Entity<Student>().HasData(
+                new Student
+                {
+                    Id = 1,
+                    UserId = 3,
+                    StudentCode = "STU-2026-001",
+                    DateOfBirth = new DateTime(2008, 5, 15),
+                    ClassId = 1
+                }
+            );
+
+            // Seed Parent
+            modelBuilder.Entity<Parent>().HasData(
+                new Parent { Id = 1, UserId = 4 }
+            );
+
+            // Seed Subject
+            modelBuilder.Entity<Subject>().HasData(
+                new Subject { Id = 1, Name = "Mathematics", TeacherId = 1 }
+            );
         }
     }
 }
