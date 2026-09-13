@@ -13,48 +13,111 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
     <style>
-            .sidebar-drawer {
-                width: 260px;
-                background-color: #1E3A8A;
+        .sidebar-drawer {
+            width: 280px;
+        .sidebar-drawer .text-white {
+            color: #1f2937 !important;
+        }
+
+        .sidebar-drawer .sidebar-logo .text-white,
+        .sidebar-drawer .btn-close-white {
+            color: #ffffff !important;
+        }
+
+        .sidebar-drawer .border-secondary {
+            border-color: #eef2f7 !important;
+        }
+
+        .sidebar-drawer .text-light {
+            color: #94a3b8 !important;
+        }
+
+
+            background: #ffffff;
+            color: #334155;
+            border-right: 1px solid #eef2f7;
+            box-shadow: 2px 0 12px rgba(15, 23, 42, .03);
+        }
+
+        .brand-toggle-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+            .brand-toggle-btn:focus {
+                outline: none;
             }
 
-            .brand-toggle-btn {
-                background: transparent;
-                border: none;
-                color: #ffffff;
-                cursor: pointer;
-                padding: 0;
-                display: flex;
-                align-items: center;
+        .sidebar-nav .nav-link {
+            color: #64748b !important;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: .2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+            .sidebar-nav .nav-link:hover {
+                background: #f1f5ff;
+                color: #1d4ed8 !important;
             }
 
-                .brand-toggle-btn:focus {
-                    outline: none;
-                }
-
-            .sidebar-nav .nav-link {
-                color: rgba(255, 255, 255, 0.85) !important;
-                border-radius: 8px;
-                padding: 10px 14px;
-                transition: all 0.25s ease-in-out;
+            .sidebar-nav .nav-link.active {
+                background: #2447b8 !important;
+                color: #ffffff !important;
+                box-shadow: 0 4px 10px rgba(36, 71, 184, .18);
+                font-weight: 600;
             }
 
-                .sidebar-nav .nav-link:hover {
-                    background-color: rgba(255, 255, 255, 0.15) !important;
-                    color: #ffffff !important;
-                    transform: translateX(4px);
-                }
+        .sidebar-nav .nav-item {
+            margin-bottom: 4px;
+        }
 
-                .sidebar-nav .nav-link.active {
-                    background-color: #2563EB !important;
-                    color: #ffffff !important;
-                    font-weight: 600;
-                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-                }
+        .sidebar-section-title {
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            padding-left: 12px;
+            margin-bottom: 8px;
+        }
 
-            html {
-                scroll-behavior: smooth;
-            }
+        .sidebar-footer {
+            border-top: 1px solid #eef2f7;
+            padding-top: 16px;
+        }
+
+        .sidebar-logo {
+            width: 42px;
+            height: 42px;
+            background: #2563eb;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge-sidebar {
+            margin-left: auto;
+            background: #dc2626;
+            color: white;
+            font-size: 10px;
+            padding: 4px 7px;
+            border-radius: 8px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
     </style>
 </head>
 <body class="bg-light h-100 p-0 m-0 overflow-hidden">
@@ -73,66 +136,202 @@
                                        || currentController == "Account"
                                        || (ViewData["HideTopNavbar"] as bool? == true);
     }
-
     @if (isFixedSidebarPage)
     {
-        <!-- FIXED SIDEBAR DASHBOARD LAYOUT CONTAINER -->
         <div class="d-flex h-100 w-100 overflow-hidden">
 
-            <!-- Fixed Permanent Sidebar -->
-            <aside class="sidebar-drawer flex-shrink-0 h-100 d-flex flex-column p-3 text-white border-end border-primary-subtle" style="width: 260px; position: sticky; top: 0; left: 0; z-index: 1000;">
+            <aside class="sidebar-drawer flex-shrink-0 h-100 d-flex flex-column text-white"
+                   style="width:280px;background:#ffffff;position:sticky;top:0;left:0;z-index:1000;">
 
-                <!-- Brand Logo Link to Home -->
-                <a href="@Url.Action("Index", "Home")" class="d-flex align-items-center mb-4 px-2 pt-2 text-decoration-none text-white" title="Go to Home Page">
-                    <i class="fa-solid fa-graduation-cap fa-2x me-2"></i>
-                    <h5 class="fw-bold mb-0">SchoolMvc</h5>
-                </a>
+                <div class="p-4 border-bottom border-secondary border-opacity-25">
+                    <a href="@Url.Action("Index","Home")"
+                       class="text-decoration-none text-white d-flex align-items-center">
 
-                <ul class="nav nav-pills sidebar-nav flex-column mb-auto">
-                    <li class="nav-item mb-1">
-                        <a href="@Url.Action("Admin", "Dashboard")" class="nav-link @(currentController == "Dashboard" ? "active" : "")">
-                            <i class="fa-solid fa-chart-line me-2 w-25"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item mb-1">
-                        <a href="@Url.Action("Index", "Students")" class="nav-link @(currentController == "Students" ? "active" : "")">
-                            <i class="fa-solid fa-user-graduate me-2 w-25"></i> Students
-                        </a>
-                    </li>
-                    <li class="nav-item mb-1">
-                        <a href="@Url.Action("Index", "Teachers")" class="nav-link @(currentController == "Teachers" ? "active" : "")">
-                            <i class="fa-solid fa-chalkboard-user me-2 w-25"></i> Teachers
-                        </a>
-                    </li>
-                    <li class="nav-item mb-1">
-                        <a href="@Url.Action("Index", "Classes")" class="nav-link @(currentController == "Classes" ? "active" : "")">
-                            <i class="fa-solid fa-book-open me-2 w-25"></i> Classes & Subjects
-                        </a>
-                    </li>
-                    <li class="nav-item mb-1">
-                        <a href="@Url.Action("Index", "Announcements")" class="nav-link @(currentController == "Announcements" ? "active" : "")">
-                            <i class="fa-solid fa-bullhorn me-2 w-25"></i> Announcements
-                        </a>
-                    </li>
-                    <li class="nav-item mb-1">
-                        <a href="@Url.Action("Profile", "Account")" class="nav-link @(currentController == "Account" ? "active" : "")">
-                            <i class="fa-solid fa-gear me-2 w-25"></i> Settings
-                        </a>
-                    </li>
-                </ul>
-
-                <hr class="border-light opacity-25">
-
-                <!-- User Profile Footer -->
-                <div class="d-flex align-items-center justify-content-between px-2 py-1">
-                    <div class="d-flex align-items-center">
-                        <img src="https://via.placeholder.com/38" alt="Avatar" class="rounded-circle me-2" width="38" height="38">
-                        <div>
-                            <div class="fw-bold small">Sarah Jenkins</div>
-                            <small class="text-light opacity-75 d-block" style="font-size: 11px;">Administrator</small>
+                        <div class="rounded-3 d-flex align-items-center justify-content-center me-3"
+                             style="width:45px;height:45px;background:#1e40af;">
+                            <i class="fa-solid fa-school fs-5"></i>
                         </div>
-                    </div>
+
+<div class="d-flex flex-column">
+    <span class="fw-bold"
+          style="font-size:19px;color:#0f172a;line-height:1.1;">
+        School MS
+    </span>
+
+    <span style="
+        font-size:12px;
+        color:#94a3b8;
+        font-weight:500;
+        line-height:1.2;">
+        Management System
+    </span>
+</div>
+
+                    </a>
                 </div>
+
+                <div class="flex-grow-1 overflow-auto p-3">
+
+<div class="fw-bold small mb-2 px-2 text-uppercase"
+     style="color:#94a3b8; letter-spacing:1px;">
+    Main
+</div>
+
+                    <ul class="nav nav-pills flex-column sidebar-nav mb-4">
+                        <li class="nav-item">
+                            <a href="@Url.Action("Admin","Dashboard")"
+                               class="nav-link @(currentController=="Dashboard"?"active":"")">
+                                <i class="fa-solid fa-chart-line me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="fw-bold small mb-2 px-2 text-uppercase"
+     style="color:#94a3b8; letter-spacing:1px;">
+    Management
+</div>
+
+                    <ul class="nav nav-pills flex-column sidebar-nav mb-4">
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index","Students")"
+                               class="nav-link @(currentController=="Students"?"active":"")">
+                                <i class="fa-solid fa-user-graduate me-2"></i>
+                                Students
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index","Teachers")"
+                               class="nav-link @(currentController=="Teachers"?"active":"")">
+                                <i class="fa-solid fa-chalkboard-user me-2"></i>
+                                Teachers
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index","Classes")"
+                               class="nav-link @(currentController=="Classes"?"active":"")">
+                                <i class="fa-solid fa-school me-2"></i>
+                                Classes
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-book-open me-2"></i>
+                                Subjects
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-clipboard-check me-2"></i>
+                                Attendance
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-award me-2"></i>
+                                Grades
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <div class="fw-bold small mb-2 px-2 text-uppercase"
+     style="color:#94a3b8; letter-spacing:1px;">
+    Communication
+</div>
+
+                    <ul class="nav nav-pills flex-column sidebar-nav mb-4">
+                        <li class="nav-item">
+                            <a href="@Url.Action("Index","Announcements")"
+                               class="nav-link @(currentController=="Announcements"?"active":"")">
+                                <i class="fa-solid fa-bullhorn me-2"></i>
+                                Announcements
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="fw-bold small mb-2 px-2 text-uppercase"
+     style="color:#94a3b8; letter-spacing:1px;">
+    AI TOOLS
+</div>
+
+                    <ul class="nav nav-pills flex-column sidebar-nav mb-4">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-robot me-2"></i>
+                                AI Assistant
+                            </a>
+                        </li>
+                    </ul>
+
+<div class="fw-bold small mb-2 px-2 text-uppercase"
+     style="color:#94a3b8; letter-spacing:1px;">
+    Account
+</div>
+
+                    <ul class="nav nav-pills flex-column sidebar-nav">
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-users me-2"></i>
+                                Parents
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-user-cog me-2"></i>
+                                Users
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-user me-2"></i>
+                                Profile
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Profile","Account")"
+                               class="nav-link @(currentController=="Account"?"active":"")">
+                                <i class="fa-solid fa-gear me-2"></i>
+                                Settings
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <div class="border-top border-secondary border-opacity-25 p-3">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center me-3"
+                             style="width:42px;height:42px;">
+                            A
+                        </div>
+
+                        <div>
+                            <div class="fw-semibold">
+                                Administrator
+                            </div>
+                            <small class="text-light opacity-75">
+                                System Manager
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
             </aside>
 
             <!-- Scrollable Viewport Main Content -->
@@ -187,12 +386,12 @@
                         </ul>
 
                         <div class="d-flex align-items-center text-white">
-                            <img src="https://via.placeholder.com/35" alt="User Avatar" class="rounded-circle me-2" width="35" height="35">
+                            <img src="https://placehold.co/35x35" alt="User Avatar" class="rounded-circle me-2" width="35" height="35">
                             <div class="me-3 d-none d-sm-block">
                                 <span class="fw-bold d-block" style="font-size: 14px;">Sarah Jenkins</span>
                                 <small class="text-white-50 d-block" style="font-size: 11px;">Administrator</small>
                             </div>
-                            <a href="@Url.Action("SignIn", "Account")" class="btn btn-outline-light btn-sm ms-2">
+                            <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-light btn-sm ms-2">
                                 <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
                             </a>
                         </div>
@@ -201,67 +400,204 @@
             </nav>
 
             <!-- Off-Canvas Drawer Navigation for Public Pages -->
-            <div class="offcanvas offcanvas-start sidebar-drawer text-white" tabindex="-1" id="sidebarDrawer" aria-labelledby="sidebarDrawerLabel">
+            <div class="offcanvas offcanvas-start sidebar-drawer text-white"
+                 tabindex="-1"
+                 id="sidebarDrawer"
+                 aria-labelledby="sidebarDrawerLabel">
+
                 <div class="offcanvas-header border-bottom border-secondary">
-                    <a href="@Url.Action("Index", "Home")" class="d-flex align-items-center text-decoration-none text-white">
-                        <i class="fa-solid fa-graduation-cap fa-2x me-2"></i>
-                        <h5 class="offcanvas-title fw-bold" id="sidebarDrawerLabel">SchoolMvc</h5>
+                    <a href="@Url.Action("Index", "Home")"
+                       class="d-flex align-items-center text-decoration-none text-white">
+
+                        <div class="sidebar-logo me-3">
+                            <i class="fa-solid fa-school text-white"></i>
+                        </div>
+
+                        <div>
+                            <div class="fw-bold" id="sidebarDrawerLabel">School MS</div>
+                            <small class="text-light opacity-75">
+                                Management System
+                            </small>
+                        </div>
+
                     </a>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="offcanvas"
+                            aria-label="Close">
+                    </button>
                 </div>
+
                 <div class="offcanvas-body d-flex flex-column p-3">
-                    <ul class="nav nav-pills sidebar-nav flex-column mb-auto">
+
+                    <div class="small text-uppercase fw-bold text-white-50 mb-2 px-2">
+                        Main
+                    </div>
+
+                    <ul class="nav nav-pills sidebar-nav flex-column mb-4">
+
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Admin", "Dashboard")" class="nav-link">
-                                <i class="fa-solid fa-chart-line me-2 w-25"></i> Dashboard
+                            <a href="@Url.Action("Admin","Dashboard")"
+                               class="nav-link @(currentController == "Dashboard" ? "active" : "")">
+                                <i class="fa-solid fa-chart-line me-2"></i>
+                                Dashboard
                             </a>
                         </li>
+
+                    </ul>
+
+                    <div class="small text-uppercase fw-bold text-white-50 mb-2 px-2">
+                        Management
+                    </div>
+
+                    <ul class="nav nav-pills sidebar-nav flex-column mb-4">
+
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index", "Students")" class="nav-link">
-                                <i class="fa-solid fa-user-graduate me-2 w-25"></i> Students
+                            <a href="@Url.Action("Index","Students")"
+                               class="nav-link @(currentController == "Students" ? "active" : "")">
+                                <i class="fa-solid fa-user-graduate me-2"></i>
+                                Students
                             </a>
                         </li>
+
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index", "Teachers")" class="nav-link">
-                                <i class="fa-solid fa-chalkboard-user me-2 w-25"></i> Teachers
+                            <a href="@Url.Action("Index","Teachers")"
+                               class="nav-link @(currentController == "Teachers" ? "active" : "")">
+                                <i class="fa-solid fa-chalkboard-user me-2"></i>
+                                Teachers
                             </a>
                         </li>
+
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index", "Classes")" class="nav-link">
-                                <i class="fa-solid fa-book-open me-2 w-25"></i> Classes & Subjects
+                            <a href="@Url.Action("Index","Classes")"
+                               class="nav-link @(currentController == "Classes" ? "active" : "")">
+                                <i class="fa-solid fa-school me-2"></i>
+                                Classes
                             </a>
                         </li>
+
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index", "Announcements")" class="nav-link">
-                                <i class="fa-solid fa-bullhorn me-2 w-25"></i> Announcements
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-book-open me-2"></i>
+                                Subjects
                             </a>
                         </li>
+
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Profile", "Account")" class="nav-link">
-                                <i class="fa-solid fa-gear me-2 w-25"></i> Settings
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-clipboard-check me-2"></i>
+                                Attendance
+                            </a>
+                        </li>
+
+                        <li class="nav-item mb-1">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-award me-2"></i>
+                                Grades
+                            </a>
+                        </li>
+
+                        <li class="nav-item mb-1">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-calendar-days me-2"></i>
+                                Timetable
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <div class="small text-uppercase fw-bold text-white-50 mb-2 px-2">
+                        Communication
+                    </div>
+
+                    <ul class="nav nav-pills sidebar-nav flex-column mb-4">
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Index","Announcements")"
+                               class="nav-link @(currentController == "Announcements" ? "active" : "")">
+                                <i class="fa-solid fa-bullhorn me-2"></i>
+                                Announcements
+                                <span class="badge bg-danger ms-auto">3</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="small text-uppercase fw-bold text-white-50 mb-2 px-2">
+                        AI Tools
+                    </div>
+
+                    <ul class="nav nav-pills sidebar-nav flex-column mb-4">
+                        <li class="nav-item mb-1">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-robot me-2"></i>
+                                AI Assistant
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="small text-uppercase fw-bold text-white-50 mb-2 px-2">
+                        Account
+                    </div>
+
+                    <ul class="nav nav-pills sidebar-nav flex-column">
+                        <li class="nav-item mb-1">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-users me-2"></i>
+                                Parents
+                            </a>
+                        </li>
+
+                        <li class="nav-item mb-1">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-user-cog me-2"></i>
+                                Users
+                            </a>
+                        </li>
+
+                        <li class="nav-item mb-1">
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-user me-2"></i>
+                                Profile
+                            </a>
+                        </li>
+
+                        <li class="nav-item mb-1">
+                            <a href="@Url.Action("Profile","Account")"
+                               class="nav-link @(currentController == "Account" ? "active" : "")">
+                                <i class="fa-solid fa-gear me-2"></i>
+                                Settings
                             </a>
                         </li>
                     </ul>
 
                     <hr class="border-light opacity-25">
 
-                    <div class="d-flex align-items-center justify-content-between px-2">
-                        <div class="d-flex align-items-center">
-                            <img src="https://via.placeholder.com/38" alt="Avatar" class="rounded-circle me-2" width="38" height="38">
-                            <div>
-                                <div class="fw-bold small">Sarah Jenkins</div>
-                                <small class="text-light opacity-75 d-block" style="font-size: 11px;">Administrator</small>
-                            </div>
+                    <div class="d-flex align-items-center">
+
+                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-2"
+                             style="width:40px;height:40px;">
+                            <span class="fw-bold text-white">AD</span>
                         </div>
+
+                        <div>
+                            <div class="fw-bold small">Administrator</div>
+                            <small class="text-light opacity-75">
+                                School Management
+                            </small>
+                        </div>
+
                     </div>
-                </div>
-            </div>
+
+                </div> <!-- offcanvas-body -->
+
+            </div> <!-- offcanvas -->
 
             <!-- Main Content Container for Public Pages -->
             <main role="main" class="flex-grow-1">
                 @RenderBody()
             </main>
-        </div>
+
+        </div> <!-- public layout wrapper -->
     }
 
     <!-- JavaScript Dependencies -->
