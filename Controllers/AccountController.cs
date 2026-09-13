@@ -40,7 +40,20 @@ namespace School_Management_System.Controllers
                 return View(model);
             }
 
-            return RedirectToAction("Index", "Home");
+            HttpContext.Session.SetInt32("UserId", user.Id);
+            HttpContext.Session.SetString("FullName", user.FullName);
+            HttpContext.Session.SetInt32("RoleId", user.RoleId);
+
+            if (user.RoleId == 1)
+                return RedirectToAction("Student", "Dashboard");
+
+            if (user.RoleId == 2)
+                return RedirectToAction("Parent", "Dashboard");
+
+            if (user.RoleId == 3 || user.RoleId == 4)
+                return RedirectToAction("Admin", "Dashboard");
+
+            return RedirectToAction("Login");
         }
 
         [HttpGet]
@@ -84,6 +97,12 @@ namespace School_Management_System.Controllers
 
             TempData["SuccessMessage"] = "Account created successfully";
 
+            return RedirectToAction("Login");
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
             return RedirectToAction("Login");
         }
 
