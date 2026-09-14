@@ -16,10 +16,35 @@
         </div>
 
         <a asp-action="Index"
-           class="btn btn-outline-secondary">
-            <i class="fa-solid fa-arrow-left me-2"></i>
-            Back
-        </a>
+   class="btn back-btn">
+    <i class="fa-solid fa-arrow-left me-2"></i>
+    Back
+</a>
+
+<style>
+    .back-btn {
+        background-color: transparent !important;
+        border: 1px solid #ced4da !important;
+        color: #6c757d !important;
+        border-radius: 10px;
+        padding: 8px 18px;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .back-btn:hover {
+        background-color: #0000B9 !important;
+        border-color: #0000B9 !important;
+        color: #ffffff !important;
+    }
+
+    .back-btn:focus,
+    .back-btn:active {
+        background-color: #0000B9 !important;
+        border-color: #0000B9 !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+    }
+</style>
 
     </div>
 
