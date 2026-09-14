@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace School_Management_System.ViewModels
 {
-    // Single Student Item (Table Row & Details)
+    // Table Row Model
     public class StudentViewModel
     {
         public int Id { get; set; }
@@ -18,15 +18,17 @@ namespace School_Management_System.ViewModels
         public bool IsActive { get; set; }
     }
 
-    // Students Index Page Container
+    // Index Container Model
     public class StudentListViewModel
     {
         public List<StudentViewModel> Students { get; set; } = new();
 
-        // Filter Controls
+        // Filter & Sorting Controls
         public string? SearchTerm { get; set; }
         public int? SelectedClassId { get; set; }
+        public string? SelectedGradeLevel { get; set; }
         public string? SelectedStatus { get; set; }
+        public string? SortBy { get; set; }
 
         // Top Summary Metric Cards
         public int TotalStudents { get; set; }
@@ -38,6 +40,7 @@ namespace School_Management_System.ViewModels
         public int CurrentPage { get; set; } = 1;
         public int TotalPages { get; set; } = 1;
         public List<ClassDropdownItem> Classes { get; set; } = new();
+        public List<string> GradeLevels { get; set; } = new();
     }
 
     public class ClassDropdownItem
@@ -79,7 +82,6 @@ namespace School_Management_System.ViewModels
     public class EditStudentViewModel
     {
         public int Id { get; set; }
-
         public int UserId { get; set; }
 
         [Required(ErrorMessage = "Full Name is required.")]

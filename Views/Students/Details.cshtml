@@ -1,0 +1,152 @@
+﻿@model School_Management_System.ViewModels.StudentDetailsViewModel
+
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Student Profile</h3>
+            <small class="text-muted">Students / Details / @Model.FullName</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary rounded-3 px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-pencil-square"></i> Edit Record
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-3">Back to List</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar Profile Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white mb-4">
+                <div class="mx-auto mb-3" style="width: 100px; height: 100px;">
+                    @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                    {
+                        <img src="@Model.PhotoUrl" class="rounded-circle img-thumbnail w-100 h-100 object-fit-cover" alt="@Model.FullName" />
+                    }
+                    else
+                    {
+                        <div class="w-100 h-100 rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold fs-2">
+                            @(string.IsNullOrEmpty(Model.FullName) ? "S" : Model.FullName.Substring(0, 1))
+                        </div>
+                    }
+                </div>
+                <h5 class="fw-bold mb-1">@Model.FullName</h5>
+                <p class="text-muted small mb-2">@Model.Email</p>
+
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <span class="badge bg-light text-dark border">Class: @Model.ClassName</span>
+                    <span class="badge bg-light text-dark border">Grade: @Model.GradeLevel</span>
+                </div>
+
+                <hr />
+
+                <!-- Personal & Guardian Data -->
+                <div class="text-start small">
+                    <div class="mb-2"><strong>National ID:</strong> <span class="text-muted">@Model.NationalId</span></div>
+                    <div class="mb-2"><strong>Phone:</strong> <span class="text-muted">@Model.Phone</span></div>
+                    <div class="mb-2"><strong>Birth Date:</strong> <span class="text-muted">@(Model.BirthDate?.ToString("MMM dd, yyyy") ?? "N/A")</span></div>
+                    <div class="mb-2"><strong>Guardian Name:</strong> <span class="text-muted">@Model.GuardianName</span></div>
+                    <div class="mb-0"><strong>Guardian Phone:</strong> <span class="text-muted">@Model.GuardianPhone</span></div>
+                </div>
+            </div>
+
+            <!-- Attendance Metric Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h6 class="fw-bold mb-3"><i class="bi bi-calendar-check text-primary me-2"></i>Attendance Summary</h6>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="small text-muted">Overall Attendance</span>
+                    <span class="fw-bold @(Model.AttendancePercentage >= 85 ? "text-success" : "text-danger")">@Model.AttendancePercentage%</span>
+                </div>
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar @(Model.AttendancePercentage >= 85 ? "bg-success" : "bg-danger")" role="progressbar" style="width: @Model.AttendancePercentage%"></div>
+                </div>
+                <div class="row text-center g-2 pt-2 border-top">
+                    <div class="col-6">
+                        <small class="text-muted d-block">Days Present</small>
+                        <span class="fw-bold text-success">@Model.DaysPresent</span>
+                    </div>
+                    <div class="col-6 border-start">
+                        <small class="text-muted d-block">Days Absent</small>
+                        <span class="fw-bold text-danger">@Model.DaysAbsent</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Main Panel -->
+        <div class="col-lg-8">
+            <!-- Academic Performance & Grades -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold m-0"><i class="bi bi-journal-bookmark text-primary me-2"></i>Grade History & Academic Report</h6>
+                    <span class="badge bg-warning text-dark fs-6">GPA: @Model.OverallGpa.ToString("0.00")</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase">
+                            <tr>
+                                <th>Subject</th>
+                                <th>Score</th>
+                                <th>Max Score</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Grades.Any())
+                            {
+                                @foreach (var grade in Model.Grades)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@grade.SubjectName</td>
+                                        <td>@grade.ExamScore</td>
+                                        <td>@grade.MaxScore</td>
+                                        <td><span class="badge bg-light text-dark border">@grade.GradeLetter</span></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted">No grade records registered yet.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Behavioral / Teacher Notes -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h6 class="fw-bold mb-3"><i class="bi bi-chat-left-text text-primary me-2"></i>Teacher & Behavioral Notes</h6>
+                @if (Model.Notes.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var note in Model.Notes)
+                        {
+                            <div class="list-group-item px-0 py-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="small">@note.AuthorName</strong>
+                                    <small class="text-muted">@note.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+                                <p class="text-muted mb-0 small">@note.NoteText</p>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted small mb-0 py-3">No behavioral notes logged for this student.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

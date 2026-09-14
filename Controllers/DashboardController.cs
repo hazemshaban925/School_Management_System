@@ -115,7 +115,6 @@ namespace School_Management_System.Controllers
                     .Include(s => s.Class)
                     .Include(s => s.Grades)
                         .ThenInclude(g => g.Subject)
-                    .Include(s => s.Attendances)
                     .FirstOrDefault(s => s.Parent != null && s.Parent.UserId == currentUserId);
             }
             else
@@ -125,7 +124,6 @@ namespace School_Management_System.Controllers
                     .Include(s => s.Class)
                     .Include(s => s.Grades)
                         .ThenInclude(g => g.Subject)
-                    .Include(s => s.Attendances)
                     .FirstOrDefault(s => s.UserId == currentUserId);
             }
 
@@ -150,12 +148,17 @@ namespace School_Management_System.Controllers
                 }
             }
 
+            // Direct calculation against the database table to guarantee accuracy
             double attendancePercentage = 0;
-            if (student.Attendances != null && student.Attendances.Any())
+            if (student.Id > 0)
             {
-                int totalLogs = student.Attendances.Count;
-                int presentCount = student.Attendances.Count(a => a.IsPresent);
-                attendancePercentage = Math.Round(((double)presentCount / totalLogs) * 100, 1);
+                var studentAttendances = _context.Attendances.Where(a => a.StudentId == student.Id).ToList();
+                if (studentAttendances.Any())
+                {
+                    int totalLogs = studentAttendances.Count;
+                    int presentCount = studentAttendances.Count(a => a.IsPresent);
+                    attendancePercentage = Math.Round(((double)presentCount / totalLogs) * 100, 1);
+                }
             }
 
             string todayName = DateTime.Today.DayOfWeek.ToString();
@@ -221,13 +224,30 @@ namespace School_Management_System.Controllers
             };
 
             var today = DateTime.Today;
+
             int diff = (7 + (today.DayOfWeek - DayOfWeek.Monday)) % 7;
             var startOfWeek = today.AddDays(-1 * diff).Date;
-            var endOfWeek = startOfWeek.AddDays(5);
+            var endOfWeek = startOfWeek.AddDays(5).Date;
 
             var weekRecords = _context.Attendances
                 .Where(a => a.Date >= startOfWeek && a.Date < endOfWeek)
                 .ToList();
+
+            if (!weekRecords.Any())
+            {
+                var latestAttendanceDate = _context.Attendances.Max(a => (DateTime?)a.Date);
+                if (latestAttendanceDate.HasValue)
+                {
+                    var refDate = latestAttendanceDate.Value.Date;
+                    int refDiff = (7 + (refDate.DayOfWeek - DayOfWeek.Monday)) % 7;
+                    startOfWeek = refDate.AddDays(-1 * refDiff).Date;
+                    endOfWeek = startOfWeek.AddDays(5).Date;
+
+                    weekRecords = _context.Attendances
+                        .Where(a => a.Date >= startOfWeek && a.Date < endOfWeek)
+                        .ToList();
+                }
+            }
 
             var daysMap = new[] {
                 (DayOfWeek.Monday, "Mon"),

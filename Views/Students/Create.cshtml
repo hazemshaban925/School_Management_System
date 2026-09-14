@@ -5,9 +5,15 @@
 }
 
 <div class="container-fluid px-4 py-3">
-    <div class="mb-4">
-        <h3 class="fw-bold m-0">Add New Student</h3>
-        <small class="text-muted">Home / Students / Create</small>
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Add New Student</h3>
+            <small class="text-muted">Home / Students / Create</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Back to List
+        </a>
     </div>
 
     <div class="row justify-content-center">
@@ -57,9 +63,11 @@
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
                         <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
-                        <button type="submit" class="btn btn-primary rounded-3 px-4">+ Save Student</button>
+                        <button type="submit" class="btn btn-primary rounded-3 px-4">
+                            <i class="bi bi-plus-lg me-1"></i> Save Student
+                        </button>
                     </div>
                 </form>
             </div>

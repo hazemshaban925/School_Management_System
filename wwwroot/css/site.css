@@ -98,10 +98,30 @@ body {
 }
 
 .input-group:focus-within {
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    box-shadow: 0 0 0 3px rgba(27, 59, 187, 0.15);
     border-radius: 0.375rem;
 }
 
 .input-group-text {
     border-color: #dee2e6;
 }
+
+/* Custom Top Navigation Bar */
+/*
+.custom-top-nav {
+    background-color: var(--brand-blue) !important;
+}*/
+/**/
+.custom-top-nav {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%) !important;
+}
+
+     Turns the nav link text white so it stays readable on dark background 
+    .custom-top-nav .nav-link,
+    .custom-top-nav .btn-link {
+        color: #f8fafc !important;
+    }
+
+        .custom-top-nav .nav-link:hover {
+            color: #93c5fd !important;
+        }

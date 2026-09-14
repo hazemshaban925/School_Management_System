@@ -1,0 +1,113 @@
+﻿@model School_Management_System.ViewModels.AttendanceSheetViewModel
+@{
+    ViewData["Title"] = "Take Attendance";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-3 px-md-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Class Attendance</h2>
+            <p class="text-muted small mb-0">Select a class and date to record or update attendance.</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Selection Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <form method="get" asp-action="Index" class="row g-3 align-items-end">
+            <div class="col-12 col-md-5">
+                <label class="form-label fw-semibold text-secondary small">Select Class</label>
+                <select name="classId" class="form-select" asp-items="ViewBag.Classes">
+                    <option value="">-- Choose Class --</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-5">
+                <label class="form-label fw-semibold text-secondary small">Attendance Date</label>
+                <input type="date" name="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                    <i class="bi bi-filter me-1"></i> Load List
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Attendance Form -->
+    @if (Model.ClassId > 0)
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white">
+            <form method="post" asp-action="Save">
+                <input type="hidden" asp-for="ClassId" />
+                <input type="hidden" asp-for="Date" />
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="border-0">Student Code</th>
+                                <th scope="col" class="border-0">Full Name</th>
+                                <th scope="col" class="border-0 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Students != null && Model.Students.Any())
+                            {
+                                for (int i = 0; i < Model.Students.Count; i++)
+                                {
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" asp-for="Students[i].StudentId" />
+                                            <input type="hidden" asp-for="Students[i].StudentCode" />
+                                            <input type="hidden" asp-for="Students[i].FullName" />
+                                            <span class="fw-semibold text-primary">@Model.Students[i].StudentCode</span>
+                                        </td>
+                                        <td class="fw-medium text-dark">@Model.Students[i].FullName</td>
+                                        <td class="text-center">
+                                            <div class="btn-group" role="group">
+                                                <input type="radio" class="btn-check" asp-for="Students[i].IsPresent" value="true" id="present_@i" autocomplete="off">
+                                                <label class="btn btn-outline-success btn-sm px-3" for="present_@i">
+                                                    <i class="bi bi-check-lg me-1"></i>Present
+                                                </label>
+
+                                                <input type="radio" class="btn-check" asp-for="Students[i].IsPresent" value="false" id="absent_@i" autocomplete="off">
+                                                <label class="btn btn-outline-danger btn-sm px-3" for="absent_@i">
+                                                    <i class="bi bi-x-lg me-1"></i>Absent
+                                                </label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">
+                                        No students found in this class.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.Students != null && Model.Students.Any())
+                {
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="submit" class="btn btn-success px-4 fw-semibold rounded-3">
+                            <i class="bi bi-save me-1"></i> Save Attendance
+                        </button>
+                    </div>
+                }
+            </form>
+        </div>
+    }
+</div>

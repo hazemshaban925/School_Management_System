@@ -16,6 +16,7 @@
                               || currentController == "Teachers"
                               || currentController == "Classes"
                               || currentController == "Announcements"
+                              || currentController == "Account"
                               || currentController == "Profile"
                               || (ViewData["HideTopNavbar"] as bool? == true);
 
@@ -42,8 +43,13 @@
     <style>
             .sidebar-drawer {
                 width: 280px;
+                background: #ffffff;
+                color: #334155;
+                border-right: 1px solid #eef2f7;
+                box-shadow: 2px 0 12px rgba(15, 23, 42, .03);
+            }
 
-                .sidebar-drawer .text-white {
+                .sidebar-drawer .text-white:not(.sidebar-logo *):not(.rounded-3 *) {
                     color: #1f2937 !important;
                 }
 
@@ -59,12 +65,6 @@
                 .sidebar-drawer .text-light {
                     color: #94a3b8 !important;
                 }
-
-                background: #ffffff;
-                color: #334155;
-                border-right: 1px solid #eef2f7;
-                box-shadow: 2px 0 12px rgba(15, 23, 42, .03);
-            }
 
             .brand-toggle-btn {
                 background: transparent;
@@ -149,20 +149,6 @@
 </head>
 <body class="bg-light h-100 p-0 m-0 overflow-hidden">
 
-    @{
-        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
-        var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
-
-        bool isHomePage = (currentController == "Home" && currentAction == "Index") || string.IsNullOrEmpty(currentController);
-
-        bool isFixedSidebarPage = currentController == "Dashboard"
-                                       || currentController == "Students"
-                                       || currentController == "Teachers"
-                                       || currentController == "Classes"
-                                       || currentController == "Announcements"
-                                       || currentController == "Account"
-                                       || (ViewData["HideTopNavbar"] as bool? == true);
-    }
     @if (isFixedSidebarPage)
     {
         <div class="d-flex h-100 w-100 overflow-hidden">
@@ -176,7 +162,7 @@
 
                         <div class="rounded-3 d-flex align-items-center justify-content-center me-3"
                              style="width:45px;height:45px;background:#1e40af;">
-                            <i class="fa-solid fa-school fs-5"></i>
+                            <i class="fa-solid fa-school fs-5 text-white"></i>
                         </div>
 
                         <div class="d-flex flex-column">
@@ -185,11 +171,7 @@
                                 School MS
                             </span>
 
-                            <span style="
-                                font-size:12px;
-                                color:#94a3b8;
-                                font-weight:500;
-                                line-height:1.2;">
+                            <span style="font-size:12px;color:#94a3b8;font-weight:500;line-height:1.2;">
                                 Management System
                             </span>
                         </div>
@@ -319,7 +301,7 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="@userProfileTarget" class="nav-link @(currentController == "Profile" ? "active" : "")">
                                 <i class="fa-solid fa-user me-2"></i>
                                 Profile
                             </a>
@@ -343,15 +325,15 @@
 
                         <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center me-3"
                              style="width:42px;height:42px;">
-                            A
+                            <span style="color: #ffffff !important;">@(currentUserName.Length > 0 ? currentUserName[0].ToString().ToUpper() : "U")</span>
                         </div>
 
                         <div>
-                            <div class="fw-semibold">
-                                Administrator
+                            <div class="fw-semibold" style="color: #0f172a;">
+                                @currentUserName
                             </div>
                             <small class="text-light opacity-75">
-                                System Manager
+                                @currentUserRole
                             </small>
                         </div>
 
@@ -372,7 +354,7 @@
     {
         <!-- DEFAULT PUBLIC LAYOUT WITH TOP NAVBAR & OFF-CANVAS -->
         <div class="d-flex flex-column h-100 w-100 overflow-y-auto">
-            <nav class="navbar navbar-expand-lg navbar-dark px-4 shadow-sm sticky-top" style="background-color: #1E3A8A;">
+            <nav class="navbar navbar-expand-lg navbar-dark px-4 shadow-sm sticky-top custom-top-nav">
                 <div class="container-fluid">
 
                     @if (isHomePage)
@@ -413,14 +395,25 @@
                         </ul>
 
                         <div class="d-flex align-items-center text-white">
-                            <img src="https://placehold.co/35x35" alt="User Avatar" class="rounded-circle me-2" width="35" height="35">
-                            <div class="me-3 d-none d-sm-block">
-                                <span class="fw-bold d-block" style="font-size: 14px;">Sarah Jenkins</span>
-                                <small class="text-white-50 d-block" style="font-size: 11px;">Administrator</small>
+                            <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center me-2" style="width:35px;height:35px;">
+                                @(currentUserName.Length > 0 ? currentUserName[0].ToString().ToUpper() : "U")
                             </div>
-                            <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-light btn-sm ms-2">
-                                <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
-                            </a>
+                            <div class="me-3 d-none d-sm-block">
+                                <span class="fw-bold d-block" style="font-size: 14px;">@currentUserName</span>
+                                <small class="text-white-50 d-block" style="font-size: 11px;">@currentUserRole</small>
+                            </div>
+                            @if (currentUserId.HasValue)
+                            {
+                                <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-light btn-sm ms-2">
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("Login", "Account")" class="btn btn-outline-light btn-sm ms-2">
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> Login
+                                </a>
+                            }
                         </div>
                     </div>
                 </div>
@@ -582,7 +575,7 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@userProfileTarget" class="nav-link @(currentController == "Profile" ? "active" : "")">
                                 <i class="fa-solid fa-user me-2"></i>
                                 Profile
                             </a>
@@ -603,13 +596,13 @@
 
                         <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-2"
                              style="width:40px;height:40px;">
-                            <span class="fw-bold text-white">AD</span>
+                            <span class="fw-bold text-white">@(currentUserName.Length > 0 ? currentUserName[0].ToString().ToUpper() : "U")</span>
                         </div>
 
                         <div>
-                            <div class="fw-bold small">Administrator</div>
+                            <div class="fw-bold small">@currentUserName</div>
                             <small class="text-light opacity-75">
-                                School Management
+                                @currentUserRole
                             </small>
                         </div>
 
@@ -631,3 +624,6 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+
+
