@@ -163,7 +163,30 @@ namespace School_Management_System.Data
                     Phone = "123-456-7894",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 8,
+                    RoleId = 3,
+                    FullName = "Aliaa Ahmed",
+                    Email = "aliaa.ahmed@example.com",
+                    PasswordHash = ComputeSha256Hash("Student123!"),
+                    Phone = "123-456-7895",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 9,
+                    RoleId = 3,
+                    FullName = "Sama Ahmed",
+                    Email = "sama.ahmed@example.com",
+                    PasswordHash = ComputeSha256Hash("Student123!"),
+                    Phone = "123-456-7896",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
                 }
+
             );
 
             // Seed Classes

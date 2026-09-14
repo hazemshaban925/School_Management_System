@@ -1,0 +1,160 @@
+@model School_Management_System.ViewModels.TeacherFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Teacher Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-4 py-3">
+
+    <!-- Top Navigation -->
+    <div class="mb-4">
+        <a href="@Url.Action("Details", "Teachers", new { id = Model.Id })" class="btn btn-light rounded-3 border shadow-sm text-secondary fw-medium extra-small mb-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Profile
+        </a>
+        <h3 class="fw-bold text-dark mb-1">Edit Teacher Profile</h3>
+        <p class="text-muted small">Update the teacher's information below.</p>
+    </div>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ExistingPhotoPath" />
+
+        <!-- Profile Photo Section -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h6 class="fw-bold text-dark mb-1">Profile Photo</h6>
+            <p class="text-muted extra-small mb-3">Upload or change professional photo</p>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-muted border overflow-hidden" style="width: 72px; height: 72px;">
+                    @if (!string.IsNullOrEmpty(Model.ExistingPhotoPath))
+                    {
+                        <img src="@Model.ExistingPhotoPath" style="width: 100%; height: 100%; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <i class="fa-regular fa-user fs-3"></i>
+                    }
+                </div>
+                <div>
+                    <label for="photoUpload" class="btn btn-outline-secondary rounded-3 px-3 py-2 extra-small fw-semibold shadow-sm mb-1" style="cursor: pointer;">
+                        <i class="fa-solid fa-upload me-1"></i> Upload Photo
+                    </label>
+                    <input type="file" asp-for="ProfilePhoto" id="photoUpload" class="d-none" accept="image/*" />
+                    <span class="text-muted extra-small d-block">JPG, PNG up to 5MB</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Information Section -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h6 class="fw-bold text-dark mb-3">Personal Information</h6>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Full Name</label>
+                    <input type="text" asp-for="FullName" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="Dr. Jane Smith" required />
+                    <span asp-validation-for="FullName" class="text-danger extra-small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Email</label>
+                    <input type="email" asp-for="Email" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="teacher@school.edu" required />
+                    <span asp-validation-for="Email" class="text-danger extra-small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Phone</label>
+                    <input type="text" asp-for="Phone" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="+1 (555) 123-4567" />
+                    <span asp-validation-for="Phone" class="text-danger extra-small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Qualification / Specialization</label>
+                    <input type="text" asp-for="Specialization" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="Ph.D. in Mathematics" required />
+                    <span asp-validation-for="Specialization" class="text-danger extra-small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Years of Experience</label>
+                    <input type="number" asp-for="YearsOfExperience" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="10" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Hire Date</label>
+                    <input type="date" asp-for="HireDate" class="form-control rounded-3 py-2 text-dark extra-small" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignments Section -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h6 class="fw-bold text-dark mb-1">Assignments</h6>
+            <p class="text-muted extra-small mb-3">Subjects and classes this teacher handles</p>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Primary Subject</label>
+                    <select asp-for="PrimarySubject" class="form-select rounded-3 py-2 text-dark extra-small">
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="English Literature">English Literature</option>
+                        <option value="Biology">Biology</option>
+                        <option value="History">History</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Secondary Subject</label>
+                    <select asp-for="SecondarySubject" class="form-select rounded-3 py-2 text-dark extra-small">
+                        <option value="">None</option>
+                        <option value="Statistics">Statistics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Creative Writing">Creative Writing</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Class Assignment 1</label>
+                    <select asp-for="ClassAssignment1" class="form-select rounded-3 py-2 text-dark extra-small">
+                        <option value="Grade 10 - A">Grade 10 - A</option>
+                        <option value="Grade 11 - B">Grade 11 - B</option>
+                        <option value="Grade 9 - C">Grade 9 - C</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label extra-small fw-semibold text-secondary">Class Assignment 2</label>
+                    <select asp-for="ClassAssignment2" class="form-select rounded-3 py-2 text-dark extra-small">
+                        <option value="">None</option>
+                        <option value="Grade 10 - A">Grade 10 - A</option>
+                        <option value="Grade 11 - B">Grade 11 - B</option>
+                        <option value="Grade 9 - C">Grade 9 - C</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Notes Section -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h6 class="fw-bold text-dark mb-3">Additional Notes</h6>
+            <textarea asp-for="Notes" class="form-control rounded-3 extra-small" rows="3" placeholder="Enter any notes about the teacher..."></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-end gap-2 mb-5">
+            <a href="@Url.Action("Details", "Teachers", new { id = Model.Id })" class="btn btn-light rounded-3 px-4 py-2 text-secondary fw-semibold border extra-small">
+                Cancel
+            </a>
+            <button type="submit" class="btn btn-primary rounded-3 px-4 py-2 fw-semibold extra-small" style="background-color: #1E3A8A; border-color: #1E3A8A;">
+                Save Changes
+            </button>
+        </div>
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
