@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using School_Management_System.Data;
 using School_Management_System.Models;
 using School_Management_System.ViewModels;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace School_Management_System.Controllers
@@ -21,21 +22,20 @@ namespace School_Management_System.Controllers
         {
             var viewModel = new HomeViewModel
             {
-                TotalStudents = _context.Students != null ? _context.Students.Count() : 0,
+                TotalStudents = _context.Students.Count(),
+                TotalTeachers = _context.Teachers.Count(),
+                TotalSubjects = _context.Subjects.Count(),
 
-                Teachers = _context.Teachers != null
-                    ? _context.Teachers
-                        .Include(t => t.User)
-                        .Take(4)
-                        .ToList()
-                    : new List<Teacher>(),
+                Teachers = _context.Teachers
+                    .Include(t => t.User)
+                    .Include(t => t.Subjects)
+                    .Take(4)
+                    .ToList(),
 
-                Announcements = _context.Announcements != null
-                    ? _context.Announcements
-                        .OrderByDescending(a => a.CreatedAt)
-                        .Take(3)
-                        .ToList()
-                    : new List<Announcement>()
+                Announcements = _context.Announcements
+                    .OrderByDescending(a => a.CreatedAt)
+                    .Take(3)
+                    .ToList()
             };
 
             return View(viewModel);

@@ -60,11 +60,12 @@ namespace School_Management_System.Controllers
             return View(model);
         }
 
-        // Teacher Dashboard Route: Today's Classes & Assigned Subjects
         public IActionResult Teacher()
         {
             var authCheck = GuardUserAccess(new[] { "teacher" });
             if (authCheck != null) return authCheck;
+
+            ViewBag.UserName = HttpContext.Session.GetString("FullName");
 
             int currentUserId = HttpContext.Session.GetInt32("UserId")!.Value;
 
@@ -78,20 +79,6 @@ namespace School_Management_System.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-        public IActionResult Admin()
-        {
-            var userId = HttpContext.Session.GetInt32("UserId");
-            var roleId = HttpContext.Session.GetInt32("RoleId");
-
-            if (userId == null)
-                return RedirectToAction("Login", "Account");
-
-            if (roleId != 3 && roleId != 4)
-                return RedirectToAction("Login", "Account");
-
-            ViewBag.UserName = HttpContext.Session.GetString("FullName");
-
-            return View();
             string todayName = DateTime.Today.DayOfWeek.ToString();
 
             var todaysClasses = _context.Timetables
@@ -111,7 +98,6 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // Student / Parent Dashboard Route
         public IActionResult Student()
         {
             var authCheck = GuardUserAccess(new[] { "student", "parent" });
@@ -143,12 +129,27 @@ namespace School_Management_System.Controllers
                     .FirstOrDefault(s => s.UserId == currentUserId);
             }
 
+            // Fallback for newly registered students who aren't fully configured yet
             if (student == null)
             {
-                return RedirectToAction("Login", "Account");
+                var user = _context.Users.FirstOrDefault(u => u.Id == currentUserId);
+                if (user != null && user.RoleId == 3)
+                {
+                    student = new Student
+                    {
+                        UserId = user.Id,
+                        User = user,
+                        StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
+                        Attendances = new List<Attendance>(),
+                        Grades = new List<Grade>()
+                    };
+                }
+                else
+                {
+                    return RedirectToAction("Login", "Account");
+                }
             }
 
-            // Calculate Attendance Percentage
             double attendancePercentage = 0;
             if (student.Attendances != null && student.Attendances.Any())
             {
@@ -157,7 +158,6 @@ namespace School_Management_System.Controllers
                 attendancePercentage = Math.Round(((double)presentCount / totalLogs) * 100, 1);
             }
 
-            // Find Next Lesson Today
             string todayName = DateTime.Today.DayOfWeek.ToString();
             TimeSpan currentTime = DateTime.Now.TimeOfDay;
 
@@ -180,7 +180,6 @@ namespace School_Management_System.Controllers
                     .FirstOrDefault();
             }
 
-            // Get Recent Grades
             var recentGrades = student.Grades?
                 .OrderByDescending(g => g.Id)
                 .Take(5)
@@ -197,7 +196,6 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // Helper: Authentication & Role Guard
         private IActionResult? GuardUserAccess(string[] allowedRoles)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
@@ -215,16 +213,11 @@ namespace School_Management_System.Controllers
             return null;
         }
 
-        // Helper: Calculate attendance percentage per weekday for current week
         private Dictionary<string, double> CalculateWeeklyAttendance()
         {
             var result = new Dictionary<string, double>
             {
-                { "Mon", 0 },
-                { "Tue", 0 },
-                { "Wed", 0 },
-                { "Thu", 0 },
-                { "Fri", 0 }
+                { "Mon", 0 }, { "Tue", 0 }, { "Wed", 0 }, { "Thu", 0 }, { "Fri", 0 }
             };
 
             var today = DateTime.Today;
@@ -257,8 +250,6 @@ namespace School_Management_System.Controllers
             return result;
         }
 
-
-        // Helper: Build a live activity feed from announcements + attendance
         private List<dynamic> BuildRecentActivityFeed()
         {
             var feed = new List<(DateTime When, string Description)>();
@@ -293,32 +284,10 @@ namespace School_Management_System.Controllers
                 .ToList();
         }
 
-        public IActionResult Student()
-        {
-            var userId = HttpContext.Session.GetInt32("UserId");
-            var roleId = HttpContext.Session.GetInt32("RoleId");
-
-            if (userId == null)
-                return RedirectToAction("Login", "Account");
-
-            if (roleId != 1)
-                return RedirectToAction("Login", "Account");
-
-            ViewBag.UserName = HttpContext.Session.GetString("FullName");
-
-            return View();
-        }
-
         public IActionResult Parent()
         {
-            var userId = HttpContext.Session.GetInt32("UserId");
-            var roleId = HttpContext.Session.GetInt32("RoleId");
-
-            if (userId == null)
-                return RedirectToAction("Login", "Account");
-
-            if (roleId != 2)
-                return RedirectToAction("Login", "Account");
+            var authCheck = GuardUserAccess(new[] { "parent" });
+            if (authCheck != null) return authCheck;
 
             ViewBag.UserName = HttpContext.Session.GetString("FullName");
 

@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using School_Management_System.Data;
 using School_Management_System.Models;
 using School_Management_System.ViewModels;
+using System;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -21,6 +23,10 @@ namespace School_Management_System.Controllers
         [HttpGet]
         public IActionResult Login()
         {
+            if (HttpContext.Session.GetInt32("UserId").HasValue)
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
             return View();
         }
 
@@ -30,12 +36,13 @@ namespace School_Management_System.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            // Fix 1: Case-insensitive email comparison and whitespace trimming
+            string trimmedEmail = model.Email.Trim().ToLower();
             string passwordHash = HashPassword(model.Password);
 
-            // Include Role to read role name for Session
             var user = _context.Users
                 .Include(u => u.Role)
-                .FirstOrDefault(x => x.Email == model.Email && x.PasswordHash == passwordHash);
+                .FirstOrDefault(x => x.Email.ToLower() == trimmedEmail && x.PasswordHash == passwordHash);
 
             if (user == null)
             {
@@ -44,19 +51,22 @@ namespace School_Management_System.Controllers
             }
 
             HttpContext.Session.SetInt32("UserId", user.Id);
+            HttpContext.Session.SetString("UserName", user.FullName);
             HttpContext.Session.SetString("FullName", user.FullName);
             HttpContext.Session.SetInt32("RoleId", user.RoleId);
 
-            if (user.RoleId == 1)
-                return RedirectToAction("Student", "Dashboard");
+            string roleName = user.Role?.Name ?? user.RoleId switch
+            {
+                1 => "Admin",
+                2 => "Teacher",
+                3 => "Student",
+                4 => "Parent",
+                _ => "Student"
+            };
 
-            if (user.RoleId == 2)
-                return RedirectToAction("Parent", "Dashboard");
+            HttpContext.Session.SetString("UserRole", roleName);
 
-            if (user.RoleId == 3 || user.RoleId == 4)
-                return RedirectToAction("Admin", "Dashboard");
-
-            return RedirectToAction("Login");
+            return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpGet]
@@ -71,14 +81,14 @@ namespace School_Management_System.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            if (_context.Users.Any(x => x.Email == model.Email))
+            string trimmedEmail = model.Email.Trim().ToLower();
+
+            if (_context.Users.Any(x => x.Email.ToLower() == trimmedEmail))
             {
                 ModelState.AddModelError("", "Email already exists");
                 return View(model);
             }
 
-            // Roles table: 1 = Admin, 2 = Teacher, 3 = Student, 4 = Parent
-            // Public sign-up only ever creates Student or Parent accounts.
             int roleId = model.UserType switch
             {
                 "Student" => 3,
@@ -89,7 +99,7 @@ namespace School_Management_System.Controllers
             var user = new User
             {
                 FullName = model.FullName,
-                Email = model.Email,
+                Email = trimmedEmail,
                 Phone = model.Phone,
                 PasswordHash = HashPassword(model.Password),
                 CreatedAt = DateTime.Now,
@@ -98,16 +108,36 @@ namespace School_Management_System.Controllers
             };
 
             _context.Users.Add(user);
-            _context.SaveChanges();
+            _context.SaveChanges(); // Saves User first to obtain user.Id
 
-            TempData["SuccessMessage"] = "Account created successfully";
+            // CREATE LINKED ENTITIES
+            if (roleId == 3) // Student
+            {
+                // Get first class ID, fallback to 1 if no classes exist yet
+                int classId = _context.Classes.Select(c => c.Id).FirstOrDefault();
+                if (classId == 0) classId = 1;
 
-            return RedirectToAction("Login");
-        }
+                var student = new Student
+                {
+                    UserId = user.Id,
+                    StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
+                    DateOfBirth = DateTime.Today.AddYears(-15),
+                    ClassId = classId
+                };
+                _context.Students.Add(student);
+                _context.SaveChanges();
+            }
+            else if (roleId == 4) // Parent
+            {
+                var parent = new Parent
+                {
+                    UserId = user.Id
+                };
+                _context.Parents.Add(parent);
+                _context.SaveChanges();
+            }
 
-        public IActionResult Logout()
-        {
-            HttpContext.Session.Clear();
+            TempData["SuccessMessage"] = "Account created successfully. Please login.";
             return RedirectToAction("Login");
         }
 
@@ -120,10 +150,7 @@ namespace School_Management_System.Controllers
         private string HashPassword(string password)
         {
             using var sha = SHA256.Create();
-
-            var bytes = sha.ComputeHash(
-                Encoding.UTF8.GetBytes(password));
-
+            var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
             return Convert.ToBase64String(bytes);
         }
     }

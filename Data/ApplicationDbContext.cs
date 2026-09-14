@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using School_Management_System.Models;
 using System;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace School_Management_System.Data
 {
@@ -105,9 +107,7 @@ namespace School_Management_System.Data
                 new Role { Id = 4, Name = "Parent" }
             );
 
-            // Seed Users
-            // NOTE: PasswordHash values below are SHA-256 (Base64) of the plain
-            // passwords shown in the comment, matching AccountController.HashPassword.
+            // Seed Users with exact matching SHA-256 Base64 Hashes
             modelBuilder.Entity<User>().HasData(
                 new User
                 {
@@ -115,7 +115,7 @@ namespace School_Management_System.Data
                     RoleId = 1,
                     FullName = "Alex Mercer",
                     Email = "alex.mercer@schoolmvc.edu",
-                    PasswordHash = "PrP+ZrMeO00Q+nC1ytSccRIpSvauTkdqHEBRVdRaoSE=", // Admin123!
+                    PasswordHash = ComputeSha256Hash("Admin123!"),
                     Phone = "123-456-7890",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
@@ -126,7 +126,7 @@ namespace School_Management_System.Data
                     RoleId = 2,
                     FullName = "John Doe",
                     Email = "john.doe@schoolmvc.edu",
-                    PasswordHash = "NkHDqsk1SqS4rDs2d9exo1jFNaqv4WDOCCHI+JuqfwM=", // Teacher123!
+                    PasswordHash = ComputeSha256Hash("Teacher123!"),
                     Phone = "123-456-7891",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
@@ -137,7 +137,7 @@ namespace School_Management_System.Data
                     RoleId = 3,
                     FullName = "Sarah Jenkins",
                     Email = "sarah.j@example.com",
-                    PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=", // Student123!
+                    PasswordHash = ComputeSha256Hash("Student123!"),
                     Phone = "123-456-7892",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
@@ -148,19 +148,18 @@ namespace School_Management_System.Data
                     RoleId = 4,
                     FullName = "Robert Jenkins",
                     Email = "robert.j@example.com",
-                    PasswordHash = "Ofa5+K4WKIIuD4iFEoyMnkHGz8l1fg7WdC86lXRzZu8=", // Parent123!
+                    PasswordHash = ComputeSha256Hash("Parent123!"),
                     Phone = "123-456-7893",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
                 },
-                // NEW TEACHER USER (Id = 5)
                 new User
                 {
                     Id = 5,
                     RoleId = 2,
                     FullName = "Dr. Sarah Connor",
                     Email = "sarah.connor@schoolmvc.edu",
-                    PasswordHash = "NkHDqsk1SqS4rDs2d9exo1jFNaqv4WDOCCHI+JuqfwM=", // Teacher123!
+                    PasswordHash = ComputeSha256Hash("Teacher123!"),
                     Phone = "123-456-7894",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
@@ -175,20 +174,7 @@ namespace School_Management_System.Data
             // Seed Teachers
             modelBuilder.Entity<Teacher>().HasData(
                 new Teacher { Id = 1, UserId = 2, Specialization = "Mathematics" },
-                // NEW TEACHER ENTITY (Id = 2 linked to UserId = 5)
                 new Teacher { Id = 2, UserId = 5, Specialization = "Computer Science" }
-            );
-
-            // Seed Student
-            modelBuilder.Entity<Student>().HasData(
-                new Student
-                {
-                    Id = 1,
-                    UserId = 3,
-                    StudentCode = "STU-2026-001",
-                    DateOfBirth = new DateTime(2008, 5, 15),
-                    ClassId = 1
-                }
             );
 
             // Seed Parent
@@ -196,12 +182,47 @@ namespace School_Management_System.Data
                 new Parent { Id = 1, UserId = 4 }
             );
 
+            // Seed Students (Linked to existing registered Users 3, 8, and 9)
+            modelBuilder.Entity<Student>().HasData(
+                new Student
+                {
+                    Id = 1,
+                    UserId = 3,
+                    StudentCode = "STU-2026-001",
+                    DateOfBirth = new DateTime(2008, 5, 15),
+                    ClassId = 1,
+                    ParentId = 1
+                },
+                new Student
+                {
+                    Id = 2,
+                    UserId = 8, // aliaa ahmed
+                    StudentCode = "STU-2026-002",
+                    DateOfBirth = new DateTime(2008, 1, 10),
+                    ClassId = 1
+                },
+                new Student
+                {
+                    Id = 3,
+                    UserId = 9, // sama ahmed
+                    StudentCode = "STU-2026-003",
+                    DateOfBirth = new DateTime(2008, 4, 12),
+                    ClassId = 1
+                }
+            );
+
             // Seed Subject
             modelBuilder.Entity<Subject>().HasData(
                 new Subject { Id = 1, Name = "Mathematics", TeacherId = 1 }
             );
 
-            // Seed Attendance Records for Weekly Metrics
+            // Seed Grades (Populates GPA for Sarah with LetterGrade property included)
+            modelBuilder.Entity<Grade>().HasData(
+                new Grade { Id = 1, StudentId = 1, SubjectId = 1, Score = 88.5, LetterGrade = "B+" },
+                new Grade { Id = 2, StudentId = 1, SubjectId = 1, Score = 91.5, LetterGrade = "A" }
+            );
+
+            // Seed Attendance Records
             modelBuilder.Entity<Attendance>().HasData(
                 new Attendance { Id = 1, StudentId = 1, Date = new DateTime(2026, 9, 7), IsPresent = true },
                 new Attendance { Id = 2, StudentId = 1, Date = new DateTime(2026, 9, 8), IsPresent = true },
@@ -209,6 +230,13 @@ namespace School_Management_System.Data
                 new Attendance { Id = 4, StudentId = 1, Date = new DateTime(2026, 9, 10), IsPresent = true },
                 new Attendance { Id = 5, StudentId = 1, Date = new DateTime(2026, 9, 11), IsPresent = true }
             );
+        }
+
+        private static string ComputeSha256Hash(string rawData)
+        {
+            using var sha256Hash = SHA256.Create();
+            byte[] bytes = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(rawData));
+            return Convert.ToBase64String(bytes);
         }
     }
 }

@@ -260,6 +260,24 @@ namespace School_Management_System.Migrations
                     b.HasIndex("SubjectId");
 
                     b.ToTable("Grades");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            LetterGrade = "B+",
+                            Score = 88.5,
+                            StudentId = 1,
+                            SubjectId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            LetterGrade = "A",
+                            Score = 91.5,
+                            StudentId = 1,
+                            SubjectId = 1
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Parent", b =>
@@ -366,8 +384,25 @@ namespace School_Management_System.Migrations
                             Id = 1,
                             ClassId = 1,
                             DateOfBirth = new DateTime(2008, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ParentId = 1,
                             StudentCode = "STU-2026-001",
                             UserId = 3
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ClassId = 1,
+                            DateOfBirth = new DateTime(2008, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StudentCode = "STU-2026-002",
+                            UserId = 8
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ClassId = 1,
+                            DateOfBirth = new DateTime(2008, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StudentCode = "STU-2026-003",
+                            UserId = 9
                         });
                 });
 

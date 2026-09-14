@@ -40,111 +40,111 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
     <style>
-        .sidebar-drawer {
-            width: 280px;
-        .sidebar-drawer .text-white {
-            color: #1f2937 !important;
-        }
+            .sidebar-drawer {
+                width: 280px;
 
-        .sidebar-drawer .sidebar-logo .text-white,
-        .sidebar-drawer .btn-close-white {
-            color: #ffffff !important;
-        }
+                .sidebar-drawer .text-white {
+                    color: #1f2937 !important;
+                }
 
-        .sidebar-drawer .border-secondary {
-            border-color: #eef2f7 !important;
-        }
+                .sidebar-drawer .sidebar-logo .text-white,
+                .sidebar-drawer .btn-close-white {
+                    color: #ffffff !important;
+                }
 
-        .sidebar-drawer .text-light {
-            color: #94a3b8 !important;
-        }
+                .sidebar-drawer .border-secondary {
+                    border-color: #eef2f7 !important;
+                }
 
+                .sidebar-drawer .text-light {
+                    color: #94a3b8 !important;
+                }
 
-            background: #ffffff;
-            color: #334155;
-            border-right: 1px solid #eef2f7;
-            box-shadow: 2px 0 12px rgba(15, 23, 42, .03);
-        }
-
-        .brand-toggle-btn {
-            background: transparent;
-            border: none;
-            color: #ffffff;
-            cursor: pointer;
-            padding: 0;
-            display: flex;
-            align-items: center;
-        }
-
-            .brand-toggle-btn:focus {
-                outline: none;
+                background: #ffffff;
+                color: #334155;
+                border-right: 1px solid #eef2f7;
+                box-shadow: 2px 0 12px rgba(15, 23, 42, .03);
             }
 
-        .sidebar-nav .nav-link {
-            color: #64748b !important;
-            border-radius: 12px;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transition: .2s;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-            .sidebar-nav .nav-link:hover {
-                background: #f1f5ff;
-                color: #1d4ed8 !important;
+            .brand-toggle-btn {
+                background: transparent;
+                border: none;
+                color: #ffffff;
+                cursor: pointer;
+                padding: 0;
+                display: flex;
+                align-items: center;
             }
 
-            .sidebar-nav .nav-link.active {
-                background: #2447b8 !important;
-                color: #ffffff !important;
-                box-shadow: 0 4px 10px rgba(36, 71, 184, .18);
-                font-weight: 600;
+                .brand-toggle-btn:focus {
+                    outline: none;
+                }
+
+            .sidebar-nav .nav-link {
+                color: #64748b !important;
+                border-radius: 12px;
+                padding: 12px 16px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                transition: .2s;
+                font-size: 14px;
+                font-weight: 500;
             }
 
-        .sidebar-nav .nav-item {
-            margin-bottom: 4px;
-        }
+                .sidebar-nav .nav-link:hover {
+                    background: #f1f5ff;
+                    color: #1d4ed8 !important;
+                }
 
-        .sidebar-section-title {
-            color: #cbd5e1;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .08em;
-            padding-left: 12px;
-            margin-bottom: 8px;
-        }
+                .sidebar-nav .nav-link.active {
+                    background: #2447b8 !important;
+                    color: #ffffff !important;
+                    box-shadow: 0 4px 10px rgba(36, 71, 184, .18);
+                    font-weight: 600;
+                }
 
-        .sidebar-footer {
-            border-top: 1px solid #eef2f7;
-            padding-top: 16px;
-        }
+            .sidebar-nav .nav-item {
+                margin-bottom: 4px;
+            }
 
-        .sidebar-logo {
-            width: 42px;
-            height: 42px;
-            background: #2563eb;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+            .sidebar-section-title {
+                color: #cbd5e1;
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .08em;
+                padding-left: 12px;
+                margin-bottom: 8px;
+            }
 
-        .badge-sidebar {
-            margin-left: auto;
-            background: #dc2626;
-            color: white;
-            font-size: 10px;
-            padding: 4px 7px;
-            border-radius: 8px;
-        }
+            .sidebar-footer {
+                border-top: 1px solid #eef2f7;
+                padding-top: 16px;
+            }
 
-        html {
-            scroll-behavior: smooth;
-        }
+            .sidebar-logo {
+                width: 42px;
+                height: 42px;
+                background: #2563eb;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .badge-sidebar {
+                margin-left: auto;
+                background: #dc2626;
+                color: white;
+                font-size: 10px;
+                padding: 4px 7px;
+                border-radius: 8px;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
     </style>
 </head>
 <body class="bg-light h-100 p-0 m-0 overflow-hidden">
@@ -171,7 +171,7 @@
                    style="width:280px;background:#ffffff;position:sticky;top:0;left:0;z-index:1000;">
 
                 <div class="p-4 border-bottom border-secondary border-opacity-25">
-                    <a href="@Url.Action("Index","Home")"
+                    <a href="@Url.Action("Index", "Home")"
                        class="text-decoration-none text-white d-flex align-items-center">
 
                         <div class="rounded-3 d-flex align-items-center justify-content-center me-3"
@@ -179,35 +179,35 @@
                             <i class="fa-solid fa-school fs-5"></i>
                         </div>
 
-<div class="d-flex flex-column">
-    <span class="fw-bold"
-          style="font-size:19px;color:#0f172a;line-height:1.1;">
-        School MS
-    </span>
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold"
+                                  style="font-size:19px;color:#0f172a;line-height:1.1;">
+                                School MS
+                            </span>
 
-    <span style="
-        font-size:12px;
-        color:#94a3b8;
-        font-weight:500;
-        line-height:1.2;">
-        Management System
-    </span>
-</div>
+                            <span style="
+                                font-size:12px;
+                                color:#94a3b8;
+                                font-weight:500;
+                                line-height:1.2;">
+                                Management System
+                            </span>
+                        </div>
 
                     </a>
                 </div>
 
                 <div class="flex-grow-1 overflow-auto p-3">
 
-<div class="fw-bold small mb-2 px-2 text-uppercase"
-     style="color:#94a3b8; letter-spacing:1px;">
-    Main
-</div>
+                    <div class="fw-bold small mb-2 px-2 text-uppercase"
+                         style="color:#94a3b8; letter-spacing:1px;">
+                        Main
+                    </div>
 
                     <ul class="nav nav-pills flex-column sidebar-nav mb-4">
                         <li class="nav-item">
-                            <a href="@Url.Action("Admin","Dashboard")"
-                               class="nav-link @(currentController=="Dashboard"?"active":"")">
+                            <a href="@Url.Action("Admin", "Dashboard")"
+                               class="nav-link @(currentController == "Dashboard" ? "active" : "")">
                                 <i class="fa-solid fa-chart-line me-2"></i>
                                 Dashboard
                             </a>
@@ -215,31 +215,31 @@
                     </ul>
 
                     <div class="fw-bold small mb-2 px-2 text-uppercase"
-     style="color:#94a3b8; letter-spacing:1px;">
-    Management
-</div>
+                         style="color:#94a3b8; letter-spacing:1px;">
+                        Management
+                    </div>
 
                     <ul class="nav nav-pills flex-column sidebar-nav mb-4">
 
                         <li class="nav-item">
-                            <a href="@Url.Action("Index","Students")"
-                               class="nav-link @(currentController=="Students"?"active":"")">
+                            <a href="@Url.Action("Index", "Students")"
+                               class="nav-link @(currentController == "Students" ? "active" : "")">
                                 <i class="fa-solid fa-user-graduate me-2"></i>
                                 Students
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="@Url.Action("Index","Teachers")"
-                               class="nav-link @(currentController=="Teachers"?"active":"")">
+                            <a href="@Url.Action("Index", "Teachers")"
+                               class="nav-link @(currentController == "Teachers" ? "active" : "")">
                                 <i class="fa-solid fa-chalkboard-user me-2"></i>
                                 Teachers
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="@Url.Action("Index","Classes")"
-                               class="nav-link @(currentController=="Classes"?"active":"")">
+                            <a href="@Url.Action("Index", "Classes")"
+                               class="nav-link @(currentController == "Classes" ? "active" : "")">
                                 <i class="fa-solid fa-school me-2"></i>
                                 Classes
                             </a>
@@ -269,14 +269,14 @@
                     </ul>
 
                     <div class="fw-bold small mb-2 px-2 text-uppercase"
-     style="color:#94a3b8; letter-spacing:1px;">
-    Communication
-</div>
+                         style="color:#94a3b8; letter-spacing:1px;">
+                        Communication
+                    </div>
 
                     <ul class="nav nav-pills flex-column sidebar-nav mb-4">
                         <li class="nav-item">
-                            <a href="@Url.Action("Index","Announcements")"
-                               class="nav-link @(currentController=="Announcements"?"active":"")">
+                            <a href="@Url.Action("Index", "Announcements")"
+                               class="nav-link @(currentController == "Announcements" ? "active" : "")">
                                 <i class="fa-solid fa-bullhorn me-2"></i>
                                 Announcements
                             </a>
@@ -284,9 +284,9 @@
                     </ul>
 
                     <div class="fw-bold small mb-2 px-2 text-uppercase"
-     style="color:#94a3b8; letter-spacing:1px;">
-    AI TOOLS
-</div>
+                         style="color:#94a3b8; letter-spacing:1px;">
+                        AI TOOLS
+                    </div>
 
                     <ul class="nav nav-pills flex-column sidebar-nav mb-4">
                         <li class="nav-item">
@@ -297,10 +297,10 @@
                         </li>
                     </ul>
 
-<div class="fw-bold small mb-2 px-2 text-uppercase"
-     style="color:#94a3b8; letter-spacing:1px;">
-    Account
-</div>
+                    <div class="fw-bold small mb-2 px-2 text-uppercase"
+                         style="color:#94a3b8; letter-spacing:1px;">
+                        Account
+                    </div>
 
                     <ul class="nav nav-pills flex-column sidebar-nav">
 
@@ -326,8 +326,8 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="@Url.Action("Profile","Account")"
-                               class="nav-link @(currentController=="Account"?"active":"")">
+                            <a href="@Url.Action("Profile", "Account")"
+                               class="nav-link @(currentController == "Account" ? "active" : "")">
                                 <i class="fa-solid fa-gear me-2"></i>
                                 Settings
                             </a>
@@ -465,7 +465,7 @@
                     <ul class="nav nav-pills sidebar-nav flex-column mb-4">
 
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Admin","Dashboard")"
+                            <a href="@Url.Action("Admin", "Dashboard")"
                                class="nav-link @(currentController == "Dashboard" ? "active" : "")">
                                 <i class="fa-solid fa-chart-line me-2"></i>
                                 Dashboard
@@ -481,7 +481,7 @@
                     <ul class="nav nav-pills sidebar-nav flex-column mb-4">
 
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index","Students")"
+                            <a href="@Url.Action("Index", "Students")"
                                class="nav-link @(currentController == "Students" ? "active" : "")">
                                 <i class="fa-solid fa-user-graduate me-2"></i>
                                 Students
@@ -489,7 +489,7 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index","Teachers")"
+                            <a href="@Url.Action("Index", "Teachers")"
                                class="nav-link @(currentController == "Teachers" ? "active" : "")">
                                 <i class="fa-solid fa-chalkboard-user me-2"></i>
                                 Teachers
@@ -497,7 +497,7 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index","Classes")"
+                            <a href="@Url.Action("Index", "Classes")"
                                class="nav-link @(currentController == "Classes" ? "active" : "")">
                                 <i class="fa-solid fa-school me-2"></i>
                                 Classes
@@ -540,7 +540,7 @@
 
                     <ul class="nav nav-pills sidebar-nav flex-column mb-4">
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Index","Announcements")"
+                            <a href="@Url.Action("Index", "Announcements")"
                                class="nav-link @(currentController == "Announcements" ? "active" : "")">
                                 <i class="fa-solid fa-bullhorn me-2"></i>
                                 Announcements
@@ -589,7 +589,7 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="@Url.Action("Profile","Account")"
+                            <a href="@Url.Action("Profile", "Account")"
                                class="nav-link @(currentController == "Account" ? "active" : "")">
                                 <i class="fa-solid fa-gear me-2"></i>
                                 Settings
@@ -618,7 +618,6 @@
                 </div> <!-- offcanvas-body -->
 
             </div> <!-- offcanvas -->
-
             <!-- Main Content Container for Public Pages -->
             <main role="main" class="flex-grow-1">
                 @RenderBody()
