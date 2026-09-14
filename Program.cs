@@ -9,24 +9,23 @@ builder.Services.AddControllersWithViews();
 // Register HttpContextAccessor for session access in views (_Layout.cshtml)
 builder.Services.AddHttpContextAccessor();
 
-// Register Session support
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
-
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
-
+// Register Session support (Single 4-hour timeout configuration)
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromHours(4);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
+
+// Configure SQL Server with Transient Fault Resiliency
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sqlOptions => sqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorNumbersToAdd: null)
+    ));
 
 var app = builder.Build();
 
@@ -40,9 +39,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-// Enable Session Middleware (must be between UseRouting and UseAuthorization)
-app.UseSession();
-
+// Enable Session Middleware
 app.UseSession();
 
 app.UseAuthorization();
