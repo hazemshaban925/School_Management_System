@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using School_Management_System.Data;
 using School_Management_System.Models;
 using School_Management_System.ViewModels;
-using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace School_Management_System.Controllers
 {
@@ -16,17 +17,26 @@ namespace School_Management_System.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login() => View();
+        public IActionResult Login()
+        {
+            return View();
+        }
 
         [HttpPost]
         public IActionResult Login(LoginViewModel model)
         {
-            if (!ModelState.IsValid) return View(model);
+            if (!ModelState.IsValid)
+                return View(model);
 
-            var user = _context.Users.FirstOrDefault(u => u.Email == model.Email && u.PasswordHash == model.Password);
+            string passwordHash = HashPassword(model.Password);
+
+            var user = _context.Users.FirstOrDefault(x =>
+                x.Email == model.Email &&
+                x.PasswordHash == passwordHash);
+
             if (user == null)
             {
-                ModelState.AddModelError("", "Invalid login attempt.");
+                ModelState.AddModelError("", "Invalid Email or Password");
                 return View(model);
             }
 
@@ -34,31 +44,57 @@ namespace School_Management_System.Controllers
         }
 
         [HttpGet]
-        public IActionResult Register() => View();
+        public IActionResult Register()
+        {
+            return View();
+        }
 
         [HttpPost]
         public IActionResult Register(RegisterViewModel model)
         {
-            if (!ModelState.IsValid) return View(model);
+            if (!ModelState.IsValid)
+                return View(model);
 
-            var defaultRole = _context.Roles.FirstOrDefault(r => r.Name == "Student") ?? new Role { Name = "Student" };
-            if (defaultRole.Id == 0) _context.Roles.Add(defaultRole);
+            if (_context.Users.Any(x => x.Email == model.Email))
+            {
+                ModelState.AddModelError("", "Email already exists");
+                return View(model);
+            }
+
+            int roleId = model.UserType switch
+            {
+                "Student" => 1,
+                "Parent" => 2,
+                _ => 1
+            };
 
             var user = new User
             {
                 FullName = model.FullName,
                 Email = model.Email,
                 Phone = model.Phone,
-                PasswordHash = model.Password, // Simple hash/storage for initial setup
+                PasswordHash = HashPassword(model.Password),
+                CreatedAt = DateTime.Now,
                 IsActive = true,
-                CreatedAt = System.DateTime.UtcNow,
-                Role = defaultRole
+                RoleId = roleId
             };
 
             _context.Users.Add(user);
             _context.SaveChanges();
 
+            TempData["SuccessMessage"] = "Account created successfully";
+
             return RedirectToAction("Login");
+        }
+
+        private string HashPassword(string password)
+        {
+            using var sha = SHA256.Create();
+
+            var bytes = sha.ComputeHash(
+                Encoding.UTF8.GetBytes(password));
+
+            return Convert.ToBase64String(bytes);
         }
     }
 }

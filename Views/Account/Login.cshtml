@@ -1,6 +1,6 @@
-﻿@model LoginViewModel
+@model School_Management_System.ViewModels.LoginViewModel
+
 @{
-    ViewData["Title"] = "Sign In";
     Layout = null;
 }
 
@@ -9,154 +9,261 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sign In - Greenwood Academy</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <title>Login</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            min-height:100vh;
+            font-family:'Segoe UI',sans-serif;
+            overflow:hidden;
+        }
+
+        .login-container{
+            display:flex;
+            min-height:100vh;
+        }
+
+        .left-side{
+            width:50%;
+            color:white;
+            background:linear-gradient(180deg,#2746c7,#1d2d7c);
+            padding:50px;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+        }
+
+        .logo{
+            display:flex;
+            align-items:center;
+            gap:15px;
+        }
+
+        .logo-box{
+            width:60px;
+            height:60px;
+            background:rgba(255,255,255,.15);
+            border-radius:16px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            font-size:24px;
+        }
+
+        .hero h1{
+            font-size:60px;
+            font-weight:700;
+            line-height:1.1;
+            margin-bottom:20px;
+        }
+
+        .hero p{
+            font-size:24px;
+            color:#d9def8;
+            max-width:600px;
+        }
+
+        .stats{
+            display:flex;
+            gap:50px;
+        }
+
+        .stat-number{
+            font-size:42px;
+            font-weight:bold;
+        }
+
+        .stat-label{
+            color:#d9def8;
+        }
+
+        .right-side{
+            width:50%;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:#fff;
+        }
+
+        .login-card{
+            width:500px;
+        }
+
+        .login-card h2{
+            font-size:48px;
+            font-weight:700;
+            margin-bottom:10px;
+        }
+
+        .sub-title{
+            color:#8b97b2;
+            margin-bottom:35px;
+        }
+
+        .form-control{
+            height:55px;
+            border-radius:14px;
+        }
+
+        .btn-login{
+            background:#2746c7;
+            color:white;
+            height:55px;
+            border:none;
+            border-radius:14px;
+            width:100%;
+            font-size:20px;
+            font-weight:600;
+        }
+
+        .btn-login:hover{
+            background:#1d38ad;
+            color:white;
+        }
+
+        .bottom-link{
+            text-align:center;
+            margin-top:30px;
+        }
+
+        .bottom-link a{
+            text-decoration:none;
+            font-weight:600;
+        }
+
+        @@media(max-width:992px){
+
+            .left-side{
+                display:none;
+            }
+
+            .right-side{
+                width:100%;
+                padding:20px;
+            }
+
+            .login-card{
+                width:100%;
+            }
+        }
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-    <div class="container-fluid p-0 min-vh-100 d-flex">
-        <div class="row g-0 w-100 flex-grow-1">
+<div class="login-container">
 
-            <!-- Left Blue Panel (Inline Gradient Fixed) -->
-            <div class="col-lg-6 p-5 d-none d-lg-flex flex-column justify-content-between position-relative"
-                 style="background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%) !important; color: #ffffff;">
+    <div class="left-side">
 
-                <!-- Brand Logo Header -->
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center text-white rounded-3 fs-4"
-                         style="width: 44px; height: 44px; background-color: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25);">
-                        <i class="bi bi-building"></i>
-                    </div>
-                    <div>
-                        <h5 class="fw-bold text-white mb-0">Greenwood Academy</h5>
-                        <div class="text-white-50 small">School Management System</div>
-                    </div>
-                </div>
-
-                <!-- Central Hero Text -->
-                <div class="my-auto py-5 pe-lg-4" style="max-width: 580px;">
-                    <h1 class="display-4 fw-bold text-white mb-3 lh-sm">
-                        Welcome back to your school management portal
-                    </h1>
-                    <p class="fs-5 text-white-50 mb-5 fw-normal">
-                        Manage students, teachers, attendance, grades, and more — all from one elegant dashboard.
-                    </p>
-
-                    <!-- Metrics Row -->
-                    <div class="d-flex gap-5">
-                        <div>
-                            <div class="display-6 fw-bold text-white">1,200+</div>
-                            <div class="text-white-50 small">Students</div>
-                        </div>
-                        <div>
-                            <div class="display-6 fw-bold text-white">85+</div>
-                            <div class="text-white-50 small">Teachers</div>
-                        </div>
-                        <div>
-                            <div class="display-6 fw-bold text-white">98%</div>
-                            <div class="text-white-50 small">Graduation</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Footer Copyright -->
-                <div class="text-white-50 small">
-                    &copy; 2026 Greenwood Academy. All rights reserved.
-                </div>
+        <div class="logo">
+            <div class="logo-box">
+                <i class="fa-solid fa-school"></i>
             </div>
 
-            <!-- Right Sign In Form Panel -->
-            <div class="col-lg-6 bg-white p-4 p-sm-5 d-flex flex-column justify-content-center align-items-center">
-                <div class="w-100" style="max-width: 420px;">
+            <div>
+                <h4>Greenwood Academy</h4>
+                <small>School Management System</small>
+            </div>
+        </div>
 
-                    <h2 class="fw-bold text-dark mb-1 fs-2">Sign in to your account</h2>
-                    <p class="text-muted small mb-4">Enter your credentials to access the dashboard</p>
+        <div class="hero">
+            <h1>
+                Welcome back to your
+                school management portal
+            </h1>
 
-                    <form asp-action="Login" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+            <p>
+                Manage students, teachers,
+                attendance, grades and more.
+            </p>
+        </div>
 
-                        <!-- Email Input -->
-                        <div class="mb-3">
-                            <label asp-for="Email" class="form-label small fw-medium text-secondary">Email Address</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-end-0 text-muted ps-3">
-                                    <i class="bi bi-envelope"></i>
-                                </span>
-                                <input asp-for="Email" class="form-control border-start-0 ps-2 py-2 fs-6" placeholder="admin@greenwoodacademy.edu" />
-                            </div>
-                            <span asp-validation-for="Email" class="text-danger small"></span>
-                        </div>
+        <div class="stats">
 
-                        <!-- Password Input -->
-                        <div class="mb-3">
-                            <label asp-for="Password" class="form-label small fw-medium text-secondary">Password</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-end-0 text-muted ps-3">
-                                    <i class="bi bi-lock"></i>
-                                </span>
-                                <input asp-for="Password" type="password" id="passwordInput" class="form-control border-start-0 border-end-0 ps-2 py-2 fs-6" placeholder="Enter your password" />
-                                <button class="btn btn-outline-secondary border-start-0 bg-white text-muted pe-3" type="button" onclick="togglePasswordVisibility()">
-                                    <i class="bi bi-eye" id="toggleIcon"></i>
-                                </button>
-                            </div>
-                            <span asp-validation-for="Password" class="text-danger small"></span>
-                        </div>
+            <div>
+                <div class="stat-number">1200+</div>
+                <div class="stat-label">Students</div>
+            </div>
 
-                        <!-- Remember Me & Forgot Password -->
-                        <div class="d-flex align-items-center justify-content-between mb-4">
-                            <div class="form-check mb-0">
-                                <input asp-for="RememberMe" class="form-check-input" id="rememberMe" />
-                                <label asp-for="RememberMe" class="form-check-label small text-secondary" for="rememberMe">
-                                    Remember me
-                                </label>
-                            </div>
-                            <a href="#" class="small text-primary text-decoration-none fw-medium">Forgot password?</a>
-                        </div>
+            <div>
+                <div class="stat-number">85+</div>
+                <div class="stat-label">Teachers</div>
+            </div>
 
-                        <!-- Submit Button -->
-                        <button type="submit" class="btn btn-primary w-100 py-2 fs-6 fw-semibold rounded-3 d-flex align-items-center justify-content-center gap-2 mb-4"
-                                style="background-color: #1d4ed8 !important; border-color: #1d4ed8 !important;">
-                            <i class="bi bi-arrow-right-short fs-4"></i> Sign In
-                        </button>
-
-                        <!-- Divider -->
-                        <div class="position-relative text-center mb-4">
-                            <hr class="text-muted opacity-25 m-0" />
-                            <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 small text-muted">or</span>
-                        </div>
-
-                        <!-- Links -->
-                        <div class="text-center">
-                            <p class="small text-muted mb-2">
-                                Don't have an account? <a asp-action="Register" class="text-primary text-decoration-none fw-semibold">Create one now</a>
-                            </p>
-                            <a asp-controller="Home" asp-action="Index" class="small text-secondary text-decoration-none d-inline-flex align-items-center gap-1">
-                                &larr; Back to website
-                            </a>
-                        </div>
-                    </form>
-
-                </div>
-            </div> 
+            <div>
+                <div class="stat-number">98%</div>
+                <div class="stat-label">Graduation</div>
+            </div>
 
         </div>
+
     </div>
 
-    <script>
-            function togglePasswordVisibility() {
-                const input = document.getElementById('passwordInput');
-                const icon = document.getElementById('toggleIcon');
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    icon.classList.replace('bi-eye', 'bi-eye-slash');
-                } else {
-                    input.type = 'password';
-                    icon.classList.replace('bi-eye-slash', 'bi-eye');
-                }
-            }
-    </script>
+    <div class="right-side">
+
+        <div class="login-card">
+
+            <h2>Sign in</h2>
+
+            <p class="sub-title">
+                Enter your credentials to access dashboard
+            </p>
+
+              @if (TempData["SuccessMessage"] != null)
+          {
+              <div class="alert alert-success">
+                 @TempData["SuccessMessage"]
+             </div>
+           }
+
+            <form asp-action="Login" method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label>Email Address</label>
+                    <input asp-for="Email"
+                           class="form-control"
+                           placeholder="admin@school.com">
+                </div>
+
+                <div class="mb-4">
+                    <label>Password</label>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Enter Password">
+                </div>
+
+                <button type="submit"
+                        class="btn-login">
+                    Sign In
+                </button>
+
+            </form>
+
+            <div class="bottom-link">
+                Don't have an account?
+                <a asp-action="Register">
+                    Create one now
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
 </body>
 </html>
