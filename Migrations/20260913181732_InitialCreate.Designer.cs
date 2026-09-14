@@ -12,7 +12,7 @@ using School_Management_System.Data;
 namespace School_Management_System.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260910232033_InitialCreate")]
+    [Migration("20260913181732_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -139,6 +139,43 @@ namespace School_Management_System.Migrations
                     b.HasIndex("StudentId");
 
                     b.ToTable("Attendances");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Date = new DateTime(2026, 9, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Date = new DateTime(2026, 9, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Date = new DateTime(2026, 9, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = false,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Date = new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Date = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Class", b =>
@@ -160,6 +197,14 @@ namespace School_Management_System.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Classes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            GradeLevel = "10th Grade",
+                            Name = "10-A"
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Exam", b =>
@@ -236,6 +281,13 @@ namespace School_Management_System.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Parents");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            UserId = 4
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Role", b =>
@@ -253,6 +305,28 @@ namespace School_Management_System.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Roles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Teacher"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Student"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Parent"
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Student", b =>
@@ -288,6 +362,16 @@ namespace School_Management_System.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Students");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ClassId = 1,
+                            DateOfBirth = new DateTime(2008, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StudentCode = "STU-2026-001",
+                            UserId = 3
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Subject", b =>
@@ -310,6 +394,14 @@ namespace School_Management_System.Migrations
                     b.HasIndex("TeacherId");
 
                     b.ToTable("Subjects");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Mathematics",
+                            TeacherId = 1
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Teacher", b =>
@@ -332,6 +424,14 @@ namespace School_Management_System.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Teachers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Specialization = "Mathematics",
+                            UserId = 2
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Timetable", b =>
@@ -409,6 +509,52 @@ namespace School_Management_System.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "alex.mercer@schoolmvc.edu",
+                            FullName = "Alex Mercer",
+                            IsActive = true,
+                            PasswordHash = "Admin123!",
+                            Phone = "123-456-7890",
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "john.doe@schoolmvc.edu",
+                            FullName = "John Doe",
+                            IsActive = true,
+                            PasswordHash = "Teacher123!",
+                            Phone = "123-456-7891",
+                            RoleId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "sarah.j@example.com",
+                            FullName = "Sarah Jenkins",
+                            IsActive = true,
+                            PasswordHash = "Student123!",
+                            Phone = "123-456-7892",
+                            RoleId = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "robert.j@example.com",
+                            FullName = "Robert Jenkins",
+                            IsActive = true,
+                            PasswordHash = "Parent123!",
+                            Phone = "123-456-7893",
+                            RoleId = 4
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Assignment", b =>

@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using School_Management_System.Data;
 using School_Management_System.Models;
 using School_Management_System.ViewModels;
@@ -30,9 +32,10 @@ namespace School_Management_System.Controllers
 
             string passwordHash = HashPassword(model.Password);
 
-            var user = _context.Users.FirstOrDefault(x =>
-                x.Email == model.Email &&
-                x.PasswordHash == passwordHash);
+            // Include Role to read role name for Session
+            var user = _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefault(x => x.Email == model.Email && x.PasswordHash == passwordHash);
 
             if (user == null)
             {
@@ -40,7 +43,13 @@ namespace School_Management_System.Controllers
                 return View(model);
             }
 
-            return RedirectToAction("Index", "Home");
+            // Save Session variables
+            HttpContext.Session.SetInt32("UserId", user.Id);
+            HttpContext.Session.SetString("UserName", user.FullName ?? "User");
+            HttpContext.Session.SetString("UserRole", user.Role?.Name ?? "Admin");
+
+            // Redirect to Dashboard Index for role-based dispatching
+            return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpGet]
@@ -61,11 +70,13 @@ namespace School_Management_System.Controllers
                 return View(model);
             }
 
+            // Roles table: 1 = Admin, 2 = Teacher, 3 = Student, 4 = Parent
+            // Public sign-up only ever creates Student or Parent accounts.
             int roleId = model.UserType switch
             {
-                "Student" => 1,
-                "Parent" => 2,
-                _ => 1
+                "Student" => 3,
+                "Parent" => 4,
+                _ => 3
             };
 
             var user = new User
@@ -85,6 +96,12 @@ namespace School_Management_System.Controllers
             TempData["SuccessMessage"] = "Account created successfully";
 
             return RedirectToAction("Login");
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login", "Account");
         }
 
         private string HashPassword(string password)

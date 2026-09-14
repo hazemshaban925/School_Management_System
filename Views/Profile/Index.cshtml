@@ -1,0 +1,55 @@
+﻿@model School_Management_System.Models.User
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container py-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Avatar Side Card -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white">
+                <div class="mx-auto rounded-circle bg-primary text-white display-4 fw-bold d-flex align-items-center justify-content-center mb-3" style="width: 96px; height: 96px;">
+                    @Model.FullName.Substring(0, 1).ToUpper()
+                </div>
+                <h4 class="fw-bold mb-1">@Model.FullName</h4>
+                <p class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fs-7 mb-3">Role: @Model.Role?.Name</p>
+                <p class="text-muted small mb-0">Member of Greenwood Academy</p>
+            </div>
+        </div>
+
+        <!-- Editable Information Form -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                <h5 class="fw-bold mb-4 text-dark border-bottom pb-2">Edit Personal Information</h5>
+                <form asp-action="UpdateProfile" method="post">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-muted small">Full Name</label>
+                        <input asp-for="FullName" class="form-control py-2 rounded-3" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-muted small">Email Address</label>
+                        <input asp-for="Email" type="email" class="form-control py-2 rounded-3" required />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-muted small">Phone Number</label>
+                        <input asp-for="Phone" class="form-control py-2 rounded-3" placeholder="+1 (555) 000-0000" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 py-2 rounded-3 fw-semibold">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace School_Management_System.Migrations
 {
     /// <inheritdoc />
@@ -324,6 +326,65 @@ namespace School_Management_System.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.InsertData(
+                table: "Classes",
+                columns: new[] { "Id", "GradeLevel", "Name" },
+                values: new object[] { 1, "10th Grade", "10-A" });
+
+            migrationBuilder.InsertData(
+                table: "Roles",
+                columns: new[] { "Id", "Name" },
+                values: new object[,]
+                {
+                    { 1, "Admin" },
+                    { 2, "Teacher" },
+                    { 3, "Student" },
+                    { 4, "Parent" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Users",
+                columns: new[] { "Id", "CreatedAt", "Email", "FullName", "IsActive", "PasswordHash", "Phone", "RoleId" },
+                values: new object[,]
+                {
+                    { 1, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "alex.mercer@schoolmvc.edu", "Alex Mercer", true, "Admin123!", "123-456-7890", 1 },
+                    { 2, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "john.doe@schoolmvc.edu", "John Doe", true, "Teacher123!", "123-456-7891", 2 },
+                    { 3, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "sarah.j@example.com", "Sarah Jenkins", true, "Student123!", "123-456-7892", 3 },
+                    { 4, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "robert.j@example.com", "Robert Jenkins", true, "Parent123!", "123-456-7893", 4 }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Parents",
+                columns: new[] { "Id", "UserId" },
+                values: new object[] { 1, 4 });
+
+            migrationBuilder.InsertData(
+                table: "Students",
+                columns: new[] { "Id", "ClassId", "DateOfBirth", "ParentId", "StudentCode", "UserId" },
+                values: new object[] { 1, 1, new DateTime(2008, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), null, "STU-2026-001", 3 });
+
+            migrationBuilder.InsertData(
+                table: "Teachers",
+                columns: new[] { "Id", "Specialization", "UserId" },
+                values: new object[] { 1, "Mathematics", 2 });
+
+            migrationBuilder.InsertData(
+                table: "Attendances",
+                columns: new[] { "Id", "Date", "IsPresent", "StudentId" },
+                values: new object[,]
+                {
+                    { 1, new DateTime(2026, 9, 7, 0, 0, 0, 0, DateTimeKind.Unspecified), true, 1 },
+                    { 2, new DateTime(2026, 9, 8, 0, 0, 0, 0, DateTimeKind.Unspecified), true, 1 },
+                    { 3, new DateTime(2026, 9, 9, 0, 0, 0, 0, DateTimeKind.Unspecified), false, 1 },
+                    { 4, new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), true, 1 },
+                    { 5, new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), true, 1 }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Subjects",
+                columns: new[] { "Id", "Name", "TeacherId" },
+                values: new object[] { 1, "Mathematics", 1 });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Assignments_SubjectId",

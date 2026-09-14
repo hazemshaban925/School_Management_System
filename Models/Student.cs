@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace School_Management_System.Models
 {
     public class Student
@@ -11,6 +14,11 @@ namespace School_Management_System.Models
         public int UserId { get; set; }
 
         public User User { get; set; }
+
+        // Added foreign key and navigation property for Parent relationship
+        public int? ParentId { get; set; }
+
+        public Parent? Parent { get; set; }
 
         public int ClassId { get; set; }
 

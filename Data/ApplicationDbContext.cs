@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using School_Management_System.Models;
+using System;
 
 namespace School_Management_System.Data
 {
@@ -92,9 +93,9 @@ namespace School_Management_System.Data
                 .HasForeignKey(s => s.TeacherId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-
-
-
+            // -------------------------------------------------------------------
+            // DATA SEEDING
+            // -------------------------------------------------------------------
 
             // Seed Roles
             modelBuilder.Entity<Role>().HasData(
@@ -103,7 +104,10 @@ namespace School_Management_System.Data
                 new Role { Id = 3, Name = "Student" },
                 new Role { Id = 4, Name = "Parent" }
             );
+
             // Seed Users
+            // NOTE: PasswordHash values below are SHA-256 (Base64) of the plain
+            // passwords shown in the comment, matching AccountController.HashPassword.
             modelBuilder.Entity<User>().HasData(
                 new User
                 {
@@ -111,7 +115,7 @@ namespace School_Management_System.Data
                     RoleId = 1,
                     FullName = "Alex Mercer",
                     Email = "alex.mercer@schoolmvc.edu",
-                    PasswordHash = "Admin123!",
+                    PasswordHash = "PrP+ZrMeO00Q+nC1ytSccRIpSvauTkdqHEBRVdRaoSE=", // Admin123!
                     Phone = "123-456-7890",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
@@ -122,7 +126,7 @@ namespace School_Management_System.Data
                     RoleId = 2,
                     FullName = "John Doe",
                     Email = "john.doe@schoolmvc.edu",
-                    PasswordHash = "Teacher123!",
+                    PasswordHash = "NkHDqsk1SqS4rDs2d9exo1jFNaqv4WDOCCHI+JuqfwM=", // Teacher123!
                     Phone = "123-456-7891",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
@@ -133,7 +137,7 @@ namespace School_Management_System.Data
                     RoleId = 3,
                     FullName = "Sarah Jenkins",
                     Email = "sarah.j@example.com",
-                    PasswordHash = "Student123!",
+                    PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=", // Student123!
                     Phone = "123-456-7892",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
@@ -144,8 +148,20 @@ namespace School_Management_System.Data
                     RoleId = 4,
                     FullName = "Robert Jenkins",
                     Email = "robert.j@example.com",
-                    PasswordHash = "Parent123!",
+                    PasswordHash = "Ofa5+K4WKIIuD4iFEoyMnkHGz8l1fg7WdC86lXRzZu8=", // Parent123!
                     Phone = "123-456-7893",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                // NEW TEACHER USER (Id = 5)
+                new User
+                {
+                    Id = 5,
+                    RoleId = 2,
+                    FullName = "Dr. Sarah Connor",
+                    Email = "sarah.connor@schoolmvc.edu",
+                    PasswordHash = "NkHDqsk1SqS4rDs2d9exo1jFNaqv4WDOCCHI+JuqfwM=", // Teacher123!
+                    Phone = "123-456-7894",
                     IsActive = true,
                     CreatedAt = new DateTime(2026, 1, 1)
                 }
@@ -156,12 +172,14 @@ namespace School_Management_System.Data
                 new Class { Id = 1, Name = "10-A", GradeLevel = "10th Grade" }
             );
 
-            // Seed Teacher (Uses Specialization instead of Department/Names)
+            // Seed Teachers
             modelBuilder.Entity<Teacher>().HasData(
-                new Teacher { Id = 1, UserId = 2, Specialization = "Mathematics" }
+                new Teacher { Id = 1, UserId = 2, Specialization = "Mathematics" },
+                // NEW TEACHER ENTITY (Id = 2 linked to UserId = 5)
+                new Teacher { Id = 2, UserId = 5, Specialization = "Computer Science" }
             );
 
-            // Seed Student (Uses StudentCode, DateOfBirth, ClassId instead of GradeLevel/Names)
+            // Seed Student
             modelBuilder.Entity<Student>().HasData(
                 new Student
                 {
@@ -181,6 +199,15 @@ namespace School_Management_System.Data
             // Seed Subject
             modelBuilder.Entity<Subject>().HasData(
                 new Subject { Id = 1, Name = "Mathematics", TeacherId = 1 }
+            );
+
+            // Seed Attendance Records for Weekly Metrics
+            modelBuilder.Entity<Attendance>().HasData(
+                new Attendance { Id = 1, StudentId = 1, Date = new DateTime(2026, 9, 7), IsPresent = true },
+                new Attendance { Id = 2, StudentId = 1, Date = new DateTime(2026, 9, 8), IsPresent = true },
+                new Attendance { Id = 3, StudentId = 1, Date = new DateTime(2026, 9, 9), IsPresent = false },
+                new Attendance { Id = 4, StudentId = 1, Date = new DateTime(2026, 9, 10), IsPresent = true },
+                new Attendance { Id = 5, StudentId = 1, Date = new DateTime(2026, 9, 11), IsPresent = true }
             );
         }
     }

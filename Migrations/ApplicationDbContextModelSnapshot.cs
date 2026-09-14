@@ -136,6 +136,43 @@ namespace School_Management_System.Migrations
                     b.HasIndex("StudentId");
 
                     b.ToTable("Attendances");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Date = new DateTime(2026, 9, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Date = new DateTime(2026, 9, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Date = new DateTime(2026, 9, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = false,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Date = new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Date = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsPresent = true,
+                            StudentId = 1
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.Class", b =>
@@ -391,6 +428,12 @@ namespace School_Management_System.Migrations
                             Id = 1,
                             Specialization = "Mathematics",
                             UserId = 2
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Specialization = "Computer Science",
+                            UserId = 5
                         });
                 });
 
@@ -478,7 +521,7 @@ namespace School_Management_System.Migrations
                             Email = "alex.mercer@schoolmvc.edu",
                             FullName = "Alex Mercer",
                             IsActive = true,
-                            PasswordHash = "Admin123!",
+                            PasswordHash = "PrP+ZrMeO00Q+nC1ytSccRIpSvauTkdqHEBRVdRaoSE=",
                             Phone = "123-456-7890",
                             RoleId = 1
                         },
@@ -489,7 +532,7 @@ namespace School_Management_System.Migrations
                             Email = "john.doe@schoolmvc.edu",
                             FullName = "John Doe",
                             IsActive = true,
-                            PasswordHash = "Teacher123!",
+                            PasswordHash = "NkHDqsk1SqS4rDs2d9exo1jFNaqv4WDOCCHI+JuqfwM=",
                             Phone = "123-456-7891",
                             RoleId = 2
                         },
@@ -500,7 +543,7 @@ namespace School_Management_System.Migrations
                             Email = "sarah.j@example.com",
                             FullName = "Sarah Jenkins",
                             IsActive = true,
-                            PasswordHash = "Student123!",
+                            PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
                             Phone = "123-456-7892",
                             RoleId = 3
                         },
@@ -511,9 +554,20 @@ namespace School_Management_System.Migrations
                             Email = "robert.j@example.com",
                             FullName = "Robert Jenkins",
                             IsActive = true,
-                            PasswordHash = "Parent123!",
+                            PasswordHash = "Ofa5+K4WKIIuD4iFEoyMnkHGz8l1fg7WdC86lXRzZu8=",
                             Phone = "123-456-7893",
                             RoleId = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "sarah.connor@schoolmvc.edu",
+                            FullName = "Dr. Sarah Connor",
+                            IsActive = true,
+                            PasswordHash = "NkHDqsk1SqS4rDs2d9exo1jFNaqv4WDOCCHI+JuqfwM=",
+                            Phone = "123-456-7894",
+                            RoleId = 2
                         });
                 });
 
@@ -607,7 +661,7 @@ namespace School_Management_System.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("School_Management_System.Models.Parent", null)
+                    b.HasOne("School_Management_System.Models.Parent", "Parent")
                         .WithMany("Students")
                         .HasForeignKey("ParentId");
 
@@ -618,6 +672,8 @@ namespace School_Management_System.Migrations
                         .IsRequired();
 
                     b.Navigation("Class");
+
+                    b.Navigation("Parent");
 
                     b.Navigation("User");
                 });

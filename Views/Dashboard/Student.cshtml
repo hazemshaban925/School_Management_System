@@ -1,0 +1,124 @@
+﻿@model School_Management_System.ViewModels.StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Student Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
+
+    <!-- Top Student Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pt-2 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold text-dark mb-1 fs-3">Welcome, @(Model?.Student?.User?.FullName ?? "Student")</h2>
+            <p class="text-muted mb-0 small">
+                Student Code: <span class="fw-semibold text-primary">@(Model?.Student?.StudentCode ?? "N/A")</span> |
+                Class: <span class="fw-semibold text-dark">@(Model?.Student?.Class?.Name ?? "Unassigned")</span>
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center bg-white px-3 py-2 rounded-3 shadow-sm border-0 text-secondary small fw-medium">
+                <i class="bi bi-calendar-event me-2"></i>
+                <span>@DateTime.Now.ToString("MMM dd, yyyy")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Mandatory Metric Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- Next Lesson Card -->
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted fw-medium small">Next Upcoming Lesson</span>
+                    <div class="p-2 rounded-3" style="background-color: #eef4ff;">
+                        <i class="bi bi-clock text-primary fs-5"></i>
+                    </div>
+                </div>
+                @if (Model?.NextLesson != null)
+                {
+                    <h4 class="fw-bold text-dark mb-1">@(Model.NextLesson.Subject?.Name ?? "Scheduled Subject")</h4>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-person me-1"></i>@(Model.NextLesson.Subject?.Teacher?.User?.FullName ?? "Instructor") <br />
+                        <i class="bi bi-clock-history me-1"></i>@Model.NextLesson.StartTime.ToString(@"hh\:mm") - @Model.NextLesson.EndTime.ToString(@"hh\:mm")
+                    </p>
+                }
+                else
+                {
+                    <h5 class="fw-semibold text-muted mb-0">No more lessons today</h5>
+                }
+            </div>
+        </div>
+
+        <!-- Attendance Percentage Card -->
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted fw-medium small">Attendance Percentage</span>
+                    <div class="p-2 rounded-3" style="background-color: #e6f7f0;">
+                        <i class="bi bi-pie-chart fs-5" style="color: #059669;"></i>
+                    </div>
+                </div>
+                <h2 class="fw-bold text-success mb-1">@((Model?.AttendancePercentage ?? 0).ToString("0.0"))%</h2>
+                <p class="text-muted small mb-0">Calculated overall attendance rate</p>
+            </div>
+        </div>
+
+        <!-- Class Grade Level Card -->
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-muted fw-medium small">Academic Grade Level</span>
+                    <div class="p-2 rounded-3" style="background-color: #fff7ed;">
+                        <i class="bi bi-mortarboard fs-5" style="color: #d97706;"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-dark mb-1">@(Model?.Student?.Class?.GradeLevel ?? "N/A")</h3>
+                <p class="text-muted small mb-0">Enrolled Section: @(Model?.Student?.Class?.Name ?? "Unassigned")</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Grades & Performance Table -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 bg-white mb-4">
+        <div class="mb-3">
+            <h5 class="fw-bold text-dark mb-1 fs-5">Latest Academic Grades</h5>
+            <p class="text-muted small mb-0">Recent grades recorded across your subjects</p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="border-0">Subject</th>
+                        <th scope="col" class="border-0">Grade Score</th>
+                        <th scope="col" class="border-0 text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model?.RecentGrades != null && Model.RecentGrades.Any())
+                    {
+                        @foreach (var grade in Model.RecentGrades)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-dark">@(grade.Subject?.Name ?? "General")</td>
+                                <td class="fw-bold text-primary">@grade.Score</td>
+                                <td class="text-end">
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-2 px-2 py-1">Recorded</span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center py-4 text-muted">
+                                <i class="bi bi-journal-x fs-3 d-block mb-2"></i>
+                                No grade entries recorded for this term yet.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
