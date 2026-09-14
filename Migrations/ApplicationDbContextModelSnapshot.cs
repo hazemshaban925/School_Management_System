@@ -607,6 +607,28 @@ namespace School_Management_System.Migrations
                             PasswordHash = "NkHDqsk1SqS4rDs2d9exo1jFNaqv4WDOCCHI+JuqfwM=",
                             Phone = "123-456-7894",
                             RoleId = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "aliaa.ahmed@schoolmvc.edu",
+                            FullName = "Aliaa Ahmed",
+                            IsActive = true,
+                            PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
+                            Phone = "123-456-7895",
+                            RoleId = 3
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "sama.ahmed@schoolmvc.edu",
+                            FullName = "Sama Ahmed",
+                            IsActive = true,
+                            PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
+                            Phone = "123-456-7896",
+                            RoleId = 3
                         });
                 });
 
