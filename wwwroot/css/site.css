@@ -107,16 +107,10 @@ body {
 }
 
 /* Custom Top Navigation Bar */
-/*
-.custom-top-nav {
-    background-color: var(--brand-blue) !important;
-}*/
-/**/
 .custom-top-nav {
     background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%) !important;
 }
 
-     Turns the nav link text white so it stays readable on dark background 
     .custom-top-nav .nav-link,
     .custom-top-nav .btn-link {
         color: #f8fafc !important;
@@ -125,3 +119,36 @@ body {
         .custom-top-nav .nav-link:hover {
             color: #93c5fd !important;
         }
+
+.extra-small {
+    font-size: 11px;
+}
+
+.card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+}
+
+/* Stat Cards Hover Styles */
+.stat-card-hover {
+    transition: all 0.25s ease-in-out;
+    cursor: pointer;
+}
+
+.stat-card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Link Hover */
+.text-primary-hover {
+    transition: color 0.2s ease;
+}
+
+.text-primary-hover:hover {
+    color: var(--brand-blue) !important;
+}

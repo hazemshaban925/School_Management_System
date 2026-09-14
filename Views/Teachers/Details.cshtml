@@ -1,0 +1,295 @@
+@model School_Management_System.ViewModels.TeacherCardViewModel
+
+@{
+    ViewData["Title"] = "Teacher Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-4 py-3">
+
+    <!-- Top Navigation Breadcrumb -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">Teacher Profile</h3>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 extra-small text-muted">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Admin", "Dashboard")" class="text-decoration-none text-muted">Home</a></li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "Teachers")" class="text-decoration-none text-muted">Teachers</a></li>
+                    <li class="breadcrumb-item active text-dark" aria-current="page">Profile</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="@Url.Action("Index", "Teachers")" class="btn btn-light rounded-3 border shadow-sm px-3 text-secondary fw-medium">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Teachers
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Header Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle overflow-hidden d-flex align-items-center justify-content-center text-white fw-bold fs-2 shadow-sm" style="width: 80px; height: 80px; background: linear-gradient(135deg, #1E3A8A, #3B82F6);">
+                    @if (!string.IsNullOrEmpty(Model.ProfileImageUrl) && Model.ProfileImageUrl != "/images/default-avatar.png")
+                    {
+                        <img src="@Model.ProfileImageUrl" alt="@Model.FullName" style="width: 100%; height: 100%; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        @(!string.IsNullOrEmpty(Model.FullName) ? Model.FullName.Substring(0, 1).ToUpper() : "T")
+                    }
+                </div>
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">@Model.FullName</h4>
+                    <p class="text-muted small mb-2">@Model.Specialization</p>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2.5 py-1 extra-small fw-semibold">
+                            <i class="fa-solid fa-star text-warning me-1"></i>@Model.Rating Rating
+                        </span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 extra-small fw-semibold">
+                            @Model.YearsOfExperience years experience
+                        </span>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 extra-small fw-semibold">
+                            <i class="fa-solid fa-circle me-1 extra-small"></i>Active
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <a href="@Url.Action("Edit", "Teachers", new { id = Model.Id })" class="btn btn-outline-secondary rounded-3 px-3 py-2 fw-medium extra-small shadow-sm text-decoration-none">
+                    <i class="fa-solid fa-pen me-1"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 Key Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-3" style="background-color: #EEF2FF;">
+                        <i class="fa-solid fa-book text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-0 fs-3">@(Model.SubjectsCount == 0 ? 2 : Model.SubjectsCount)</h3>
+                        <span class="text-muted extra-small">Subjects</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-3" style="background-color: #FEF3C7;">
+                        <i class="fa-solid fa-chalkboard-user text-warning fs-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-0 fs-3">@(Model.ClassesCount == 0 ? 2 : Model.ClassesCount)</h3>
+                        <span class="text-muted extra-small">Classes</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-3" style="background-color: #D1FAE5;">
+                        <i class="fa-solid fa-star text-success fs-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-0 fs-3">@Model.Rating</h3>
+                        <span class="text-muted extra-small">Rating</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-3" style="background-color: #E0E7FF;">
+                        <i class="fa-solid fa-chart-line text-indigo fs-4" style="color: #4F46E5;"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-0 fs-3">94%</h3>
+                        <span class="text-muted extra-small">Pass Rate</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact, Subjects & Bar Chart Row -->
+    <div class="row g-4 mb-4">
+        <!-- Contact Details -->
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3">Contact Details</h6>
+
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="fa-regular fa-envelope text-muted mt-1"></i>
+                    <div>
+                        <span class="text-muted extra-small d-block">Email</span>
+                        <span class="fw-medium text-dark extra-small">@Model.Email</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="fa-solid fa-phone text-muted mt-1"></i>
+                    <div>
+                        <span class="text-muted extra-small d-block">Phone</span>
+                        <span class="fw-medium text-dark extra-small">@(string.IsNullOrEmpty(Model.Phone) ? "+1 (555) 111-2222" : Model.Phone)</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <i class="fa-regular fa-calendar text-muted mt-1"></i>
+                    <div>
+                        <span class="text-muted extra-small d-block">Hire Date</span>
+                        <span class="fw-medium text-dark extra-small">2018-08-15</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3">
+                    <i class="fa-solid fa-graduation-cap text-muted mt-1"></i>
+                    <div>
+                        <span class="text-muted extra-small d-block">Qualification</span>
+                        <span class="fw-medium text-dark extra-small">@Model.Specialization</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subjects & Classes -->
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3">Subjects & Classes</h6>
+
+                <span class="text-muted extra-small fw-semibold d-block text-uppercase mb-2">Teaching Subjects</span>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    @if (Model.Subjects != null && Model.Subjects.Any())
+                    {
+                        foreach (var subj in Model.Subjects)
+                        {
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-3 px-2.5 py-1.5 extra-small">@subj</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary-subtle text-primary rounded-3 px-2.5 py-1.5 extra-small">Mathematics</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-3 px-2.5 py-1.5 extra-small">Statistics</span>
+                    }
+                </div>
+
+                <span class="text-muted extra-small fw-semibold d-block text-uppercase mb-2">Assigned Classes</span>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-light text-secondary border rounded-3 px-2.5 py-1.5 extra-small">Grade 10 - A</span>
+                    <span class="badge bg-light text-secondary border rounded-3 px-2.5 py-1.5 extra-small">Grade 11 - B</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teaching Statistics Bar Chart -->
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold text-dark mb-0">Teaching Statistics</h6>
+                </div>
+                <span class="text-muted extra-small mb-3 d-block">Avg class performance</span>
+                <div style="height: 180px;">
+                    <canvas id="teachingChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Performance Breakdown (Horizontal Progress Bars) -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <h6 class="fw-bold text-dark mb-1">Subject Performance Breakdown</h6>
+        <span class="text-muted extra-small mb-4 d-block">Average student scores by subject</span>
+
+        <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="fw-medium text-dark extra-small">Math</span>
+                <span class="fw-bold text-dark extra-small">88%</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 8px;">
+                <div class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: 88%;"></div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="fw-medium text-dark extra-small">Physics</span>
+                <span class="fw-bold text-dark extra-small">82%</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 8px;">
+                <div class="progress-bar bg-info rounded-pill" role="progressbar" style="width: 82%;"></div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="fw-medium text-dark extra-small">English</span>
+                <span class="fw-bold text-dark extra-small">91%</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 8px;">
+                <div class="progress-bar bg-warning rounded-pill" role="progressbar" style="width: 91%;"></div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="fw-medium text-dark extra-small">History</span>
+                <span class="fw-bold text-dark extra-small">79%</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 8px;">
+                <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: 79%;"></div>
+            </div>
+        </div>
+
+        <div>
+            <div class="d-flex justify-content-between mb-1">
+                <span class="fw-medium text-dark extra-small">Biology</span>
+                <span class="fw-bold text-dark extra-small">85%</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 8px;">
+                <div class="progress-bar bg-danger rounded-pill" role="progressbar" style="width: 85%;"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var ctx = document.getElementById('teachingChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Math', 'Physics', 'English', 'History', 'Biology'],
+                    datasets: [{
+                        data: [88, 82, 91, 79, 85],
+                        backgroundColor: ['#3B82F6', '#1E40AF', '#F59E0B', '#10B981', '#EF4444'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { display: false, beginAtZero: true, max: 100 },
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        });
+    </script>
+}

@@ -107,12 +107,12 @@ modelBuilder.Entity<User>()
                 new Role { Id = 4, Name = "Parent" }
             );
 
-            // Seed Users
+           // Seed Users with exact matching SHA-256 Base64 Hashes
 modelBuilder.Entity<User>().HasData(
     new User
     {
         Id = 1,
-        RoleId = 1, // Admin
+        RoleId = 1,
         FullName = "Alex Mercer",
         Email = "alex.mercer@schoolmvc.edu",
         PasswordHash = ComputeSha256Hash("Admin123!"),
@@ -123,7 +123,7 @@ modelBuilder.Entity<User>().HasData(
     new User
     {
         Id = 2,
-        RoleId = 2, // Teacher
+        RoleId = 2,
         FullName = "John Doe",
         Email = "john.doe@schoolmvc.edu",
         PasswordHash = ComputeSha256Hash("Teacher123!"),
@@ -134,7 +134,7 @@ modelBuilder.Entity<User>().HasData(
     new User
     {
         Id = 3,
-        RoleId = 3, // Student
+        RoleId = 3,
         FullName = "Sarah Jenkins",
         Email = "sarah.j@example.com",
         PasswordHash = ComputeSha256Hash("Student123!"),
@@ -145,7 +145,7 @@ modelBuilder.Entity<User>().HasData(
     new User
     {
         Id = 4,
-        RoleId = 4, // Parent
+        RoleId = 4,
         FullName = "Robert Jenkins",
         Email = "robert.j@example.com",
         PasswordHash = ComputeSha256Hash("Parent123!"),
@@ -156,7 +156,7 @@ modelBuilder.Entity<User>().HasData(
     new User
     {
         Id = 5,
-        RoleId = 2, // Teacher
+        RoleId = 2,
         FullName = "Dr. Sarah Connor",
         Email = "sarah.connor@schoolmvc.edu",
         PasswordHash = ComputeSha256Hash("Teacher123!"),
@@ -167,7 +167,7 @@ modelBuilder.Entity<User>().HasData(
     new User
     {
         Id = 8,
-        RoleId = 3, // Student
+        RoleId = 3,
         FullName = "Aliaa Ahmed",
         Email = "aliaa.ahmed@schoolmvc.edu",
         PasswordHash = ComputeSha256Hash("Student123!"),
@@ -178,7 +178,7 @@ modelBuilder.Entity<User>().HasData(
     new User
     {
         Id = 9,
-        RoleId = 3, // Student
+        RoleId = 3,
         FullName = "Sama Ahmed",
         Email = "sama.ahmed@schoolmvc.edu",
         PasswordHash = ComputeSha256Hash("Student123!"),

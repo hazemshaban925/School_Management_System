@@ -448,6 +448,9 @@ namespace School_Management_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ProfilePictureUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Specialization")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -609,29 +612,27 @@ namespace School_Management_System.Migrations
                             RoleId = 2
                         },
                         new
-                        {
-                            Id = 8,
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "aliaa.ahmed@schoolmvc.edu",
-                            FullName = "Aliaa Ahmed",
-                            IsActive = true,
-                            PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
-                            Phone = "123-456-7895",
-                            RoleId = 3
-                        },
-                        new
-                        {
-                            Id = 9,
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Email = "sama.ahmed@schoolmvc.edu",
-                            FullName = "Sama Ahmed",
-                            IsActive = true,
-                            PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
-                            Phone = "123-456-7896",
-                            RoleId = 3
-                        });
-                });
-
+{
+    Id = 8,
+    CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+    Email = "aliaa.ahmed@schoolmvc.edu",
+    FullName = "Aliaa Ahmed",
+    IsActive = true,
+    PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
+    Phone = "123-456-7895",
+    RoleId = 3
+},
+new
+{
+    Id = 9,
+    CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+    Email = "sama.ahmed@schoolmvc.edu",
+    FullName = "Sama Ahmed",
+    IsActive = true,
+    PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
+    Phone = "123-456-7896",
+    RoleId = 3
+});
             modelBuilder.Entity("School_Management_System.Models.Assignment", b =>
                 {
                     b.HasOne("School_Management_System.Models.Subject", "Subject")
