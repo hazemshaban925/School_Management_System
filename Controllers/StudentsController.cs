@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using School_Management_System.Data;
+using School_Management_System.Models;
 using School_Management_System.ViewModels;
 
 namespace School_Management_System.Controllers
@@ -34,10 +36,8 @@ namespace School_Management_System.Controllers
             int pageSize = 8;
             page = Math.Max(1, page);
 
-            // 1. Build Base Queryable (Deferred Execution)
             var baseQuery = _context.Students.AsNoTracking().AsQueryable();
 
-            // 2. Search Filter (Name, Email, Student Code)
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 string term = $"%{searchTerm.Trim()}%";
@@ -47,26 +47,22 @@ namespace School_Management_System.Controllers
                     EF.Functions.Like(s.StudentCode, term));
             }
 
-            // 3. Class Filter
             if (selectedClassId.HasValue && selectedClassId.Value > 0)
             {
                 baseQuery = baseQuery.Where(s => s.ClassId == selectedClassId.Value);
             }
 
-            // 4. Grade / Year Level Filter
             if (!string.IsNullOrWhiteSpace(selectedGradeLevel))
             {
                 baseQuery = baseQuery.Where(s => s.Class != null && s.Class.GradeLevel == selectedGradeLevel);
             }
 
-            // 5. Status Filter
             if (!string.IsNullOrWhiteSpace(selectedStatus))
             {
                 bool isActive = selectedStatus.Trim().Equals("active", StringComparison.OrdinalIgnoreCase);
                 baseQuery = baseQuery.Where(s => s.User.IsActive == isActive);
             }
 
-            // 6. Sorting Options
             baseQuery = sortBy switch
             {
                 "code" => baseQuery.OrderBy(s => s.StudentCode),
@@ -75,13 +71,11 @@ namespace School_Management_System.Controllers
                 _ => baseQuery.OrderBy(s => s.User.FullName)
             };
 
-            // 7. Pagination Logic
             int totalFiltered = await baseQuery.CountAsync();
             int totalPages = (int)Math.Ceiling(totalFiltered / (double)pageSize);
             if (totalPages < 1) totalPages = 1;
             page = Math.Min(page, totalPages);
 
-            // 8. Projection Directly in SQL Server
             var studentItems = await baseQuery
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
@@ -103,7 +97,6 @@ namespace School_Management_System.Controllers
                 })
                 .ToListAsync();
 
-            // 9. Metric Summaries Calculated via DB Queries
             int totalStudents = await _context.Students.CountAsync();
             int activeStudents = await _context.Students.CountAsync(s => s.User.IsActive);
             int inactiveStudents = totalStudents - activeStudents;
@@ -112,7 +105,6 @@ namespace School_Management_System.Controllers
                 ? Math.Round(await _context.Grades.AverageAsync(g => (double)g.Score) / 25.0, 2)
                 : 0.0;
 
-            // 10. Fetch Dropdown Data
             var classesList = await _context.Classes
                 .AsNoTracking()
                 .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
@@ -126,7 +118,6 @@ namespace School_Management_System.Controllers
                 .OrderBy(g => g)
                 .ToListAsync();
 
-            // 11. Populate View Model
             var viewModel = new StudentListViewModel
             {
                 Students = studentItems,
@@ -148,7 +139,6 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // GET: Students/Details/5
         // GET: Students/Details/5
         public async Task<IActionResult> Details(int? id)
         {
@@ -172,7 +162,6 @@ namespace School_Management_System.Controllers
             if (student == null)
                 return NotFound();
 
-            // Calculate Attendance Statistics
             int totalDays = student.Attendances.Count;
             int daysPresent = student.Attendances.Count(a => a.IsPresent);
             int daysAbsent = totalDays - daysPresent;
@@ -180,7 +169,6 @@ namespace School_Management_System.Controllers
                 ? Math.Round((double)daysPresent / totalDays * 100.0, 1)
                 : 100.0;
 
-            // Map Grades
             var gradeItems = student.Grades.Select(g => new SubjectGradeItem
             {
                 SubjectName = g.Subject?.Name ?? "General Subject",
@@ -201,26 +189,17 @@ namespace School_Management_System.Controllers
                 Email = student.User?.Email ?? "N/A",
                 Phone = student.User?.Phone ?? "N/A",
                 IsActive = student.User?.IsActive ?? true,
-
-                // Exact mapping from your Student model
                 BirthDate = student.DateOfBirth,
-
-                // Parent Navigation Mapping
                 GuardianName = student.Parent?.User?.FullName ?? "N/A",
                 GuardianPhone = student.Parent?.User?.Phone ?? "N/A",
-
                 ClassName = student.Class?.Name ?? "Unassigned",
                 GradeLevel = student.Class?.GradeLevel ?? "N/A",
-
-                // Default fallbacks for schema properties not present in entities
                 NationalId = "N/A",
                 PhotoUrl = null,
-
                 TotalDays = totalDays,
                 DaysPresent = daysPresent,
                 DaysAbsent = daysAbsent,
                 AttendancePercentage = attendancePct,
-
                 Grades = gradeItems,
                 OverallGpa = avgGpa,
                 Notes = new List<TeacherNoteItem>()
@@ -229,6 +208,106 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
+        // GET: Students/Create
+        public async Task<IActionResult> Create()
+        {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Account");
+
+            var availableClasses = await _context.Classes
+                .AsNoTracking()
+                .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
+                .ToListAsync();
+
+            var viewModel = new CreateStudentViewModel
+            {
+                AvailableClasses = availableClasses,
+                DateOfBirth = DateTime.Today.AddYears(-15)
+            };
+
+            return View(viewModel);
+        }
+
+        // POST: Students/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CreateStudentViewModel model)
+        {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Account");
+
+            if (ModelState.IsValid)
+            {
+                var passwordHasher = new PasswordHasher<User>();
+
+                // 1. Create User account for the student (RoleId = 3 for Student)
+                var user = new User
+                {
+                    FullName = model.FullName.Trim(),
+                    Email = model.Email.Trim(),
+                    Phone = model.Phone?.Trim() ?? string.Empty,
+                    RoleId = 3,
+                    CreatedAt = DateTime.Now,
+                    IsActive = true
+                };
+                user.PasswordHash = passwordHasher.HashPassword(user, model.Password);
+
+                _context.Users.Add(user);
+                await _context.SaveChangesAsync();
+
+                int? parentId = null;
+
+                // 2. Create Parent/Guardian record if Guardian Name is provided (RoleId = 4 for Parent)
+                if (!string.IsNullOrWhiteSpace(model.GuardianName))
+                {
+                    var parentUser = new User
+                    {
+                        FullName = model.GuardianName.Trim(),
+                        Phone = model.GuardianPhone?.Trim() ?? string.Empty,
+                        RoleId = 4,
+                        Email = $"guardian_{Guid.NewGuid().ToString().Substring(0, 6)}@school.com",
+                        CreatedAt = DateTime.Now,
+                        IsActive = true
+                    };
+                    parentUser.PasswordHash = passwordHasher.HashPassword(parentUser, "DefaultPassword123!");
+
+                    _context.Users.Add(parentUser);
+                    await _context.SaveChangesAsync();
+
+                    var parent = new Parent
+                    {
+                        UserId = parentUser.Id
+                    };
+                    _context.Parents.Add(parent);
+                    await _context.SaveChangesAsync();
+
+                    parentId = parent.Id;
+                }
+
+                // 3. Create Student record
+                var student = new Student
+                {
+                    UserId = user.Id,
+                    ClassId = model.ClassId,
+                    DateOfBirth = model.DateOfBirth,
+                    StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
+                    ParentId = parentId
+                };
+
+                _context.Students.Add(student);
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = "Student registered successfully!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            model.AvailableClasses = await _context.Classes
+                .AsNoTracking()
+                .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
+                .ToListAsync();
+
+            return View(model);
+        }
 
         // GET: Students/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -241,6 +320,8 @@ namespace School_Management_System.Controllers
 
             var student = await _context.Students
                 .Include(s => s.User)
+                .Include(s => s.Parent)
+                    .ThenInclude(p => p.User)
                 .FirstOrDefaultAsync(s => s.Id == id);
 
             if (student == null)
@@ -261,6 +342,8 @@ namespace School_Management_System.Controllers
                 ClassId = student.ClassId,
                 DateOfBirth = student.DateOfBirth,
                 IsActive = student.User?.IsActive ?? true,
+                GuardianName = student.Parent?.User?.FullName ?? string.Empty,
+                GuardianPhone = student.Parent?.User?.Phone ?? string.Empty,
                 AvailableClasses = availableClasses
             };
 
@@ -284,12 +367,13 @@ namespace School_Management_System.Controllers
                 {
                     var student = await _context.Students
                         .Include(s => s.User)
+                        .Include(s => s.Parent)
+                            .ThenInclude(p => p.User)
                         .FirstOrDefaultAsync(s => s.Id == id);
 
                     if (student == null)
                         return NotFound();
 
-                    // 1. Update User Properties
                     if (student.User != null)
                     {
                         student.User.FullName = model.FullName.Trim();
@@ -298,9 +382,38 @@ namespace School_Management_System.Controllers
                         student.User.IsActive = model.IsActive;
                     }
 
-                    // 2. Update Student Properties
                     student.ClassId = model.ClassId;
                     student.DateOfBirth = model.DateOfBirth;
+
+                    // Update or create Guardian details
+                    if (student.Parent != null && student.Parent.User != null)
+                    {
+                        student.Parent.User.FullName = model.GuardianName?.Trim() ?? string.Empty;
+                        student.Parent.User.Phone = model.GuardianPhone?.Trim() ?? string.Empty;
+                    }
+                    else if (!string.IsNullOrWhiteSpace(model.GuardianName))
+                    {
+                        var passwordHasher = new PasswordHasher<User>();
+                        var parentUser = new User
+                        {
+                            FullName = model.GuardianName.Trim(),
+                            Phone = model.GuardianPhone?.Trim() ?? string.Empty,
+                            RoleId = 4, // Parent Role Id
+                            Email = $"guardian_{Guid.NewGuid().ToString().Substring(0, 6)}@school.com",
+                            CreatedAt = DateTime.Now,
+                            IsActive = true
+                        };
+                        parentUser.PasswordHash = passwordHasher.HashPassword(parentUser, "DefaultPassword123!");
+
+                        _context.Users.Add(parentUser);
+                        await _context.SaveChangesAsync();
+
+                        var parent = new Parent { UserId = parentUser.Id };
+                        _context.Parents.Add(parent);
+                        await _context.SaveChangesAsync();
+
+                        student.ParentId = parent.Id;
+                    }
 
                     _context.Update(student);
                     await _context.SaveChangesAsync();
@@ -317,7 +430,6 @@ namespace School_Management_System.Controllers
                 }
             }
 
-            // Repopulate dropdown if validation fails
             model.AvailableClasses = await _context.Classes
                 .AsNoTracking()
                 .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })

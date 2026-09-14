@@ -76,6 +76,14 @@ namespace School_Management_System.ViewModels
         [Display(Name = "Date of Birth")]
         public DateTime DateOfBirth { get; set; } = DateTime.Today.AddYears(-15);
 
+        // Added Guardian Fields for Creation
+        [Display(Name = "Guardian Name")]
+        public string GuardianName { get; set; } = string.Empty;
+
+        [Display(Name = "Guardian Phone")]
+        [Phone(ErrorMessage = "Invalid phone number format.")]
+        public string GuardianPhone { get; set; } = string.Empty;
+
         public List<ClassDropdownItem> AvailableClasses { get; set; } = new();
     }
 
@@ -105,6 +113,14 @@ namespace School_Management_System.ViewModels
         public DateTime DateOfBirth { get; set; }
 
         public bool IsActive { get; set; }
+
+        // Added Guardian Fields for Editing
+        [Display(Name = "Guardian Name")]
+        public string GuardianName { get; set; } = string.Empty;
+
+        [Display(Name = "Guardian Phone")]
+        [Phone(ErrorMessage = "Invalid phone number format.")]
+        public string GuardianPhone { get; set; } = string.Empty;
 
         public List<ClassDropdownItem> AvailableClasses { get; set; } = new();
     }
