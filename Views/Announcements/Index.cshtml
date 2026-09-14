@@ -1,0 +1,302 @@
+@model IEnumerable<School_Management_System.Models.Announcement>
+
+@{
+    ViewData["Title"] = "Announcements";
+}
+
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Announcements</h2>
+            <p class="text-muted mb-0">
+                Home / Announcements
+            </p>
+        </div>
+
+        <a asp-controller="Announcements"
+   asp-action="Create"
+   class="btn btn-primary">
+    <i class="fa-solid fa-plus me-2"></i>
+    New Announcement
+</a>
+
+    </div>
+
+    <!-- Search -->
+<div class="row mb-4">
+
+    <div class="col-12">
+
+        <form asp-action="Index" method="get">
+
+            <div class="row g-2">
+
+                <div class="col-md-4">
+
+                    <div class="position-relative">
+
+                        <i class="fa-solid fa-magnifying-glass position-absolute"
+                           style="left:15px;top:14px;color:#94a3b8;"></i>
+
+                        <input type="text"
+                               name="searchTerm"
+                               value="@ViewBag.SearchTerm"
+                               class="form-control rounded-4 ps-5 py-2"
+                               placeholder="Search announcements..." />
+
+                    </div>
+
+                </div>
+
+                <div class="col-auto">
+
+                    <button type="submit"
+                            class="btn btn-primary rounded-4 px-4 h-100">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i>
+                        Search
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+    <!-- Pinned Announcements -->
+
+    <div class="mb-3">
+
+        <h5 class="fw-semibold">
+
+            <i class="fa-solid fa-thumbtack text-warning me-2"></i>
+
+            Pinned Announcements
+
+        </h5>
+
+    </div>
+
+    <div class="row g-4 mb-5">
+    @{
+    Func<string, string> getBadgeClass = (category) =>
+    {
+        return category switch
+        {
+            "Academic" => "text-primary bg-primary-subtle",
+            "Event" => "text-success bg-success-subtle",
+            "Urgent" => "text-danger bg-danger-subtle",
+            _ => "text-secondary bg-light"
+        };
+    };
+}
+
+        @foreach (var item in Model.Take(2))
+        {
+            <div class="col-lg-6">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+
+                            <div>
+
+<span class="badge rounded-pill border @getBadgeClass(item.Category)">
+    @item.Category
+</span>
+
+                                <small class="text-muted ms-2">
+
+                                    <i class="fa-regular fa-calendar me-1"></i>
+
+                                    @item.CreatedAt.ToString("yyyy-MM-dd")
+
+                                </small>
+
+                            </div>
+
+                            <div>
+<a asp-action="Details"
+   asp-route-id="@item.Id"
+   class="text-info me-3">
+    <i class="fa-solid fa-eye"></i>
+</a>
+
+<a asp-action="Edit"
+   asp-route-id="@item.Id"
+   class="text-secondary me-3">
+    <i class="fa-solid fa-pen"></i>
+</a>
+
+<a asp-action="Delete"
+   asp-route-id="@item.Id"
+   class="text-danger">
+    <i class="fa-solid fa-trash"></i>
+</a>
+                            </div>
+
+                        </div>
+
+<h4 class="fw-bold mb-3">
+    <a asp-action="Details"
+       asp-route-id="@item.Id"
+       class="text-decoration-none text-dark">
+        @item.Title
+    </a>
+</h4>
+
+                        <p class="text-muted mb-4">
+
+                            @(item.Content.Length > 180
+                                ? item.Content.Substring(0, 180) + "..."
+                                : item.Content)
+
+                        </p>
+
+                        <hr />
+
+                        <div class="d-flex align-items-center">
+
+                            <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center"
+                                 style="width:48px;height:48px;">
+
+                                AD
+
+                            </div>
+
+                            <div class="ms-3">
+
+                                <div class="fw-semibold">
+                                    Administrator
+                                </div>
+
+                                <small class="text-muted">
+                                    School Management
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- All Announcements -->
+
+    <div class="mb-3">
+
+        <h5 class="fw-semibold">
+
+            All Announcements
+
+        </h5>
+
+    </div>
+
+    <div class="row g-4">
+
+        @foreach (var item in Model.Skip(2))
+        {
+            <div class="col-lg-6">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+
+                            <div>
+
+                              <span class="badge rounded-pill border @getBadgeClass(item.Category)">
+    @item.Category
+</span>
+
+                                <small class="text-muted ms-2">
+
+                                    <i class="fa-regular fa-calendar me-1"></i>
+
+                                    @item.CreatedAt.ToString("yyyy-MM-dd")
+
+                                </small>
+
+                            </div>
+
+                            <div>
+
+                                <a asp-action="Edit"
+   asp-route-id="@item.Id"
+   class="text-secondary me-3">
+    <i class="fa-solid fa-pen"></i>
+</a>
+
+<a asp-action="Delete"
+   asp-route-id="@item.Id"
+   class="text-danger">
+    <i class="fa-solid fa-trash"></i>
+</a>
+
+                            </div>
+
+                        </div>
+
+                        <h4 class="fw-bold mb-3">
+                            @item.Title
+                        </h4>
+
+                        <p class="text-muted mb-4">
+
+                            @(item.Content.Length > 180
+                                ? item.Content.Substring(0, 180) + "..."
+                                : item.Content)
+
+                        </p>
+
+                        <hr />
+
+                        <div class="d-flex align-items-center">
+
+                            <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center"
+                                 style="width:48px;height:48px;">
+
+                                AD
+
+                            </div>
+
+                            <div class="ms-3">
+
+                                <div class="fw-semibold">
+                                    Administrator
+                                </div>
+
+                                <small class="text-muted">
+                                    School Management
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>
