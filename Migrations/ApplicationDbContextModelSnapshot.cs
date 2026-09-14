@@ -632,6 +632,8 @@ new
     PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
     Phone = "123-456-7896",
     RoleId = 3
+}
+);
 });
             modelBuilder.Entity("School_Management_System.Models.Assignment", b =>
                 {
