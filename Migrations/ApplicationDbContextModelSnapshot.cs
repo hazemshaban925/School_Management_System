@@ -356,7 +356,7 @@ namespace School_Management_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ClassId")
+                    b.Property<int?>("ClassId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("DateOfBirth")
@@ -696,9 +696,7 @@ namespace School_Management_System.Migrations
                 {
                     b.HasOne("School_Management_System.Models.Class", "Class")
                         .WithMany("Students")
-                        .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ClassId");
 
                     b.HasOne("School_Management_System.Models.Parent", "Parent")
                         .WithMany("Students")

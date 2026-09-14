@@ -15,5 +15,6 @@ namespace School_Management_System.Models
         public double Score { get; set; }
 
         public string LetterGrade { get; set; }
+
     }
 }
