@@ -1,0 +1,106 @@
+﻿@model School_Management_System.ViewModels.ReportCardViewModel
+
+@{
+    ViewData["Title"] = "Student Report Card";
+}
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Official Report Card</h3>
+            <small class="text-muted">Term Grade Summary & Pass/Fail Status</small>
+        </div>
+        <div class="d-flex gap-2">
+            <!-- FIXED: Point back to the main Index or appropriate list action -->
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-primary rounded-3 px-3 d-inline-flex align-items-center gap-1">
+                <i class="bi bi-printer"></i> Print Report Card
+            </button>
+        </div>
+    </div>
+
+    <!-- Student Info Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <div class="row">
+            <div class="col-md-4">
+                <span class="text-muted small d-block">Student Name</span>
+                <h5 class="fw-bold">@Model.StudentName</h5>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small d-block">Student Code</span>
+                <h5 class="fw-bold">@Model.StudentCode</h5>
+            </div>
+            <div class="col-md-3">
+                <span class="text-muted small d-block">Class</span>
+                <h5 class="fw-bold">@Model.ClassName</h5>
+            </div>
+            <div class="col-md-2 text-end">
+                <span class="text-muted small d-block">Status</span>
+                @if (Model.IsPassing)
+                {
+                    <span class="badge bg-success fs-6 px-3 py-1">PASS</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger fs-6 px-3 py-1">FAIL</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Marks Table -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <h5 class="fw-bold mb-3">Subject Breakdown</h5>
+        <div class="table-responsive">
+            <table class="table align-middle table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Letter Grade</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sub in Model.Subjects)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@sub.SubjectName</td>
+                            <td>@sub.Score / 100</td>
+                            <td><span class="badge bg-primary">@sub.LetterGrade</span></td>
+                            <td>
+                                @if (sub.IsPass)
+                                {
+                                    <span class="text-success fw-bold">Pass</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-bold">Fail</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Summary Box -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-light">
+        <div class="row text-center">
+            <div class="col-md-4">
+                <span class="text-muted small">Total Score</span>
+                <h3 class="fw-bold">@Model.TotalScore / @Model.MaxPossibleScore</h3>
+            </div>
+            <div class="col-md-4">
+                <span class="text-muted small">Overall Percentage</span>
+                <h3 class="fw-bold text-primary">@Model.Percentage%</h3>
+            </div>
+            <div class="col-md-4">
+                <span class="text-muted small">Overall Grade</span>
+                <h3 class="fw-bold text-success">@Model.OverallGrade</h3>
+            </div>
+        </div>
+    </div>
+</div>

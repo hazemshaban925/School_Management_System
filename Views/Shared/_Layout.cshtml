@@ -12,13 +12,14 @@
     bool isHomePage = (currentController == "Home" && currentAction == "Index") || string.IsNullOrEmpty(currentController);
 
     bool isFixedSidebarPage = currentController == "Dashboard"
-                              || currentController == "Students"
-                              || currentController == "Teachers"
-                              || currentController == "Classes"
-                              || currentController == "Announcements"
-                              || currentController == "Account"
-                              || currentController == "Profile"
-                              || (ViewData["HideTopNavbar"] as bool? == true);
+                            || currentController == "Students"
+                            || currentController == "Teachers"
+                            || currentController == "Classes"
+                            || currentController == "Announcements"
+                            || currentController == "Account"
+                            || currentController == "Profile"
+                            || currentController == "Grades"
+                            || (ViewData["HideTopNavbar"] as bool? == true);
 
     string userProfileTarget = currentUserId.HasValue
         ? Url.Action("Index", "Profile")
@@ -242,7 +243,8 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Grades")"
+                               class="nav-link @(currentController == "Grades" ? "active" : "")">
                                 <i class="fa-solid fa-award me-2"></i>
                                 Grades
                             </a>
@@ -512,7 +514,8 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Grades")"
+                               class="nav-link @(currentController == "Grades" ? "active" : "")">
                                 <i class="fa-solid fa-award me-2"></i>
                                 Grades
                             </a>
@@ -624,6 +627,3 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-
-
-

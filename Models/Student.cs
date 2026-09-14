@@ -20,9 +20,8 @@ namespace School_Management_System.Models
 
         public Parent? Parent { get; set; }
 
-        public int ClassId { get; set; }
-
-        public Class Class { get; set; }
+        public int? ClassId { get; set; }
+        public Class? Class { get; set; }
 
         public ICollection<Grade> Grades { get; set; }
 

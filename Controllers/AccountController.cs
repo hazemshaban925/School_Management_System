@@ -113,16 +113,12 @@ namespace School_Management_System.Controllers
             // CREATE LINKED ENTITIES
             if (roleId == 3) // Student
             {
-                // Get first class ID, fallback to 1 if no classes exist yet
-                int classId = _context.Classes.Select(c => c.Id).FirstOrDefault();
-                if (classId == 0) classId = 1;
-
                 var student = new Student
                 {
                     UserId = user.Id,
                     StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
                     DateOfBirth = DateTime.Today.AddYears(-15),
-                    ClassId = classId
+                    ClassId = null // Starts unassigned so the admin can link them later
                 };
                 _context.Students.Add(student);
                 _context.SaveChanges();

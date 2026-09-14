@@ -67,6 +67,7 @@ namespace School_Management_System.ViewModels
         [Phone(ErrorMessage = "Invalid phone number format.")]
         public string Phone { get; set; } = string.Empty;
 
+        // Admin creation still requires assigning a class per your project requirements
         [Required(ErrorMessage = "Class selection is required.")]
         [Display(Name = "Class")]
         public int ClassId { get; set; }
@@ -75,6 +76,13 @@ namespace School_Management_System.ViewModels
         [DataType(DataType.Date)]
         [Display(Name = "Date of Birth")]
         public DateTime DateOfBirth { get; set; } = DateTime.Today.AddYears(-15);
+
+        [Display(Name = "Guardian Name")]
+        public string GuardianName { get; set; } = string.Empty;
+
+        [Display(Name = "Guardian Phone")]
+        [Phone(ErrorMessage = "Invalid phone number format.")]
+        public string GuardianPhone { get; set; } = string.Empty;
 
         public List<ClassDropdownItem> AvailableClasses { get; set; } = new();
     }
@@ -95,9 +103,9 @@ namespace School_Management_System.ViewModels
         [Phone(ErrorMessage = "Invalid phone number format.")]
         public string Phone { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Class selection is required.")]
+        // Made nullable (int?) and [Required] removed so unassigned students can be managed/edited
         [Display(Name = "Class")]
-        public int ClassId { get; set; }
+        public int? ClassId { get; set; }
 
         [Required(ErrorMessage = "Birth date is required.")]
         [DataType(DataType.Date)]
@@ -105,6 +113,13 @@ namespace School_Management_System.ViewModels
         public DateTime DateOfBirth { get; set; }
 
         public bool IsActive { get; set; }
+
+        [Display(Name = "Guardian Name")]
+        public string GuardianName { get; set; } = string.Empty;
+
+        [Display(Name = "Guardian Phone")]
+        [Phone(ErrorMessage = "Invalid phone number format.")]
+        public string GuardianPhone { get; set; } = string.Empty;
 
         public List<ClassDropdownItem> AvailableClasses { get; set; } = new();
     }

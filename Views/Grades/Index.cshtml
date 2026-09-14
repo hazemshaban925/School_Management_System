@@ -1,0 +1,154 @@
+﻿@model School_Management_System.ViewModels.GradeEntryViewModel
+
+@{
+    ViewData["Title"] = "Grades";
+    var subjects = ViewBag.Subjects as List<School_Management_System.Models.Subject>;
+    var classes = ViewBag.Classes as List<School_Management_System.Models.Class>;
+}
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Grades</h3>
+        <small class="text-muted">Home / Grades</small>
+    </div>
+
+    <!-- Top Tabs -->
+    <div class="mb-4">
+        <ul class="nav nav-pills gap-2">
+            <li class="nav-item">
+                <a class="nav-link active rounded-pill px-4 fw-semibold shadow-sm" href="#">Teacher View</a>
+            </li>
+            <li class="nav-item">
+                <!-- FIXED: Changed from ReportCard with a hardcoded student ID to ReportCardList directory -->
+                <a class="nav-link text-secondary rounded-pill px-4 fw-semibold bg-light" asp-action="ReportCardList">Student Report Cards</a>
+            </li>
+        </ul>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Statistics Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="text-primary bg-primary bg-opacity-10 rounded-3 p-2 d-inline-block mb-2" style="width: fit-content;">
+                    <i class="bi bi-mortarboard fs-5"></i>
+                </div>
+                <h3 class="fw-bold mb-0">@Model.TotalStudents</h3>
+                <span class="text-muted small">Students</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="text-success bg-success bg-opacity-10 rounded-3 p-2 d-inline-block mb-2" style="width: fit-content;">
+                    <i class="bi bi-graph-up fs-5"></i>
+                </div>
+                <h3 class="fw-bold mb-0">@Model.AverageScore</h3>
+                <span class="text-muted small">Avg Score</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="text-warning bg-warning bg-opacity-10 rounded-3 p-2 d-inline-block mb-2" style="width: fit-content;">
+                    <i class="bi bi-check-circle fs-5"></i>
+                </div>
+                <h3 class="fw-bold mb-0">@Model.PassRatePercentage%</h3>
+                <span class="text-muted small">Pass Rate</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+                <div class="text-info bg-info bg-opacity-10 rounded-3 p-2 d-inline-block mb-2" style="width: fit-content;">
+                    <i class="bi bi-award fs-5"></i>
+                </div>
+                <h3 class="fw-bold mb-0">@Model.TopGrade</h3>
+                <span class="text-muted small">Top Grade</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <form method="get" asp-action="Index" id="gradeFilterForm" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-muted small">Class</label>
+                <select name="classId" class="form-select rounded-3" onchange="document.getElementById('gradeFilterForm').submit()">
+                    <option value="">All Classes</option>
+                    @if (classes != null)
+                    {
+                        foreach (var cls in classes)
+                        {
+                            <option value="@cls.Id" selected="@(cls.Id == Model.SelectedClassId)">@cls.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-muted small">Subject</label>
+                <select name="subjectId" class="form-select rounded-3" onchange="document.getElementById('gradeFilterForm').submit()">
+                    @if (subjects != null)
+                    {
+                        foreach (var subj in subjects)
+                        {
+                            <option value="@subj.Id" selected="@(subj.Id == Model.SubjectId)">@subj.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Grade Entry List Form -->
+    @if (Model.Students.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <form asp-action="SaveGrades" method="post">
+                <input type="hidden" asp-for="SubjectId" />
+                <input type="hidden" asp-for="SelectedClassId" />
+
+                <h5 class="fw-bold mb-1">Grade Entry</h5>
+                <p class="text-muted small mb-4">Enter scores out of 100 per student.</p>
+
+                <div class="list-group list-group-flush mb-4">
+                    @for (int i = 0; i < Model.Students.Count; i++)
+                    {
+                        <div class="list-group-item px-0 py-3 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">
+                                    @Model.Students[i].FullName.Substring(0, 1).ToUpper()
+                                </div>
+                                <div>
+                                    <input type="hidden" asp-for="Students[i].StudentId" />
+                                    <input type="hidden" asp-for="Students[i].StudentCode" />
+                                    <input type="hidden" asp-for="Students[i].FullName" />
+                                    <h6 class="fw-bold mb-0">@Model.Students[i].FullName</h6>
+                                    <span class="text-muted small">@Model.Students[i].StudentCode</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2" style="width: 180px;">
+                                <input asp-for="Students[i].Score" type="number" step="0.5" min="0" max="100" class="form-control rounded-3 text-center" placeholder="--" />
+                                <span class="text-muted small">/100</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary rounded-3 px-4 shadow-sm">
+                        <i class="bi bi-save me-1"></i> Save Grades
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info rounded-3">No students found matching the selected filter criteria.</div>
+    }
+</div>

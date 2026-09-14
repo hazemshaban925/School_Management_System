@@ -36,7 +36,7 @@
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Phone" class="form-label fw-semibold">Phone Number</label>
-                            <input asp-for="Phone" class="form-control rounded-3" placeholder="123-456-7890" />
+                            <input asp-for="Phone" class="form-control rounded-3" placeholder="+1 (555) 123-5555" />
                             <span asp-validation-for="Phone" class="text-danger small"></span>
                         </div>
                     </div>
@@ -60,6 +60,22 @@
                             <label asp-for="DateOfBirth" class="form-label fw-semibold">Date of Birth</label>
                             <input asp-for="DateOfBirth" type="date" class="form-control rounded-3" />
                             <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Guardian Details Section -->
+                    <hr class="my-4" />
+                    <h5 class="fw-bold mb-3 text-secondary">Guardian Information</h5>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="GuardianName" class="form-label fw-semibold">Guardian Name</label>
+                            <input asp-for="GuardianName" class="form-control rounded-3" placeholder="e.g. Robert Doe" />
+                            <span asp-validation-for="GuardianName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="GuardianPhone" class="form-label fw-semibold">Guardian Phone</label>
+                            <input asp-for="GuardianPhone" class="form-control rounded-3" placeholder="+1 (555) 123-5555" />
+                            <span asp-validation-for="GuardianPhone" class="text-danger small"></span>
                         </div>
                     </div>
 
