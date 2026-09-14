@@ -78,6 +78,20 @@ namespace School_Management_System.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
+        public IActionResult Admin()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var roleId = HttpContext.Session.GetInt32("RoleId");
+
+            if (userId == null)
+                return RedirectToAction("Login", "Account");
+
+            if (roleId != 3 && roleId != 4)
+                return RedirectToAction("Login", "Account");
+
+            ViewBag.UserName = HttpContext.Session.GetString("FullName");
+
+            return View();
             string todayName = DateTime.Today.DayOfWeek.ToString();
 
             var todaysClasses = _context.Timetables
@@ -279,8 +293,36 @@ namespace School_Management_System.Controllers
                 .ToList();
         }
 
+        public IActionResult Student()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var roleId = HttpContext.Session.GetInt32("RoleId");
 
+            if (userId == null)
+                return RedirectToAction("Login", "Account");
 
+            if (roleId != 1)
+                return RedirectToAction("Login", "Account");
 
+            ViewBag.UserName = HttpContext.Session.GetString("FullName");
+
+            return View();
+        }
+
+        public IActionResult Parent()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var roleId = HttpContext.Session.GetInt32("RoleId");
+
+            if (userId == null)
+                return RedirectToAction("Login", "Account");
+
+            if (roleId != 2)
+                return RedirectToAction("Login", "Account");
+
+            ViewBag.UserName = HttpContext.Session.GetString("FullName");
+
+            return View();
+        }
     }
 }
