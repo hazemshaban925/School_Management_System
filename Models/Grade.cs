@@ -16,5 +16,7 @@ namespace School_Management_System.Models
 
         public string LetterGrade { get; set; }
 
+        // Added ExamName to resolve reference errors in Details view mapping
+        public string ExamName { get; set; } = string.Empty;
     }
 }

@@ -23,12 +23,12 @@ namespace School_Management_System.Controllers
         }
 
         public async Task<IActionResult> Index(
-            string? searchTerm,
-            int? selectedClassId,
-            string? selectedGradeLevel,
-            string? selectedStatus,
-            string? sortBy,
-            int page = 1)
+          string? searchTerm,
+          int? selectedClassId,
+          string? selectedGradeLevel,
+          string? selectedStatus,
+          string? sortBy,
+          int page = 1)
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
@@ -42,9 +42,9 @@ namespace School_Management_System.Controllers
             {
                 string term = $"%{searchTerm.Trim()}%";
                 baseQuery = baseQuery.Where(s =>
-                    EF.Functions.Like(s.User.FullName, term) ||
-                    EF.Functions.Like(s.User.Email, term) ||
-                    EF.Functions.Like(s.StudentCode, term));
+                  EF.Functions.Like(s.User.FullName, term) ||
+                  EF.Functions.Like(s.User.Email, term) ||
+                  EF.Functions.Like(s.StudentCode, term));
             }
 
             if (selectedClassId.HasValue && selectedClassId.Value > 0)
@@ -76,47 +76,75 @@ namespace School_Management_System.Controllers
             if (totalPages < 1) totalPages = 1;
             page = Math.Min(page, totalPages);
 
-            var studentItems = await baseQuery
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(s => new StudentViewModel
+            var studentsFromDb = await baseQuery
+              .Skip((page - 1) * pageSize)
+              .Take(pageSize)
+              .Include(s => s.Grades)
+              .Include(s => s.Attendances)
+              .Include(s => s.Class)
+              .Include(s => s.User)
+              .ToListAsync();
+
+            var studentItems = studentsFromDb.Select(s => {
+                // Sum Midterm + Final per subject to get true score out of 100, then compute GPA on 4.0 scale
+                double calculatedGpa = 0.0;
+                if (s.Grades != null && s.Grades.Any())
+                {
+                    var subjectTotals = s.Grades.GroupBy(g => g.SubjectId).Select(g => g.Sum(x => (double)x.Score)).ToList();
+                    if (subjectTotals.Any())
+                    {
+                        double avgSubjectScore = subjectTotals.Average();
+                        calculatedGpa = Math.Round(avgSubjectScore / 25.0, 2);
+                    }
+                }
+
+                double attendancePct = s.Attendances != null && s.Attendances.Any()
+                  ? Math.Round((double)s.Attendances.Count(a => a.IsPresent) / s.Attendances.Count() * 100.0, 0)
+                  : 0.0;
+
+                return new StudentViewModel
                 {
                     Id = s.Id,
                     StudentCode = s.StudentCode,
-                    FullName = s.User.FullName,
-                    Email = s.User.Email,
-                    Phone = s.User.Phone,
+                    FullName = s.User?.FullName ?? "N/A",
+                    Email = s.User?.Email ?? "N/A",
+                    Phone = s.User?.Phone ?? "N/A",
                     ClassName = s.Class != null ? s.Class.Name : "Unassigned",
-                    Gpa = s.Grades.Any()
-                        ? Math.Round(s.Grades.Average(g => (double)g.Score) / 25.0, 2)
-                        : 0.0,
-                    AttendancePercentage = s.Attendances.Any()
-                        ? Math.Round((double)s.Attendances.Count(a => a.IsPresent) / s.Attendances.Count() * 100.0, 0)
-                        : 0.0,
-                    IsActive = s.User.IsActive
-                })
-                .ToListAsync();
+                    Gpa = calculatedGpa,
+                    AttendancePercentage = attendancePct,
+                    IsActive = s.User?.IsActive ?? true
+                };
+            }).ToList();
 
             int totalStudents = await _context.Students.CountAsync();
             int activeStudents = await _context.Students.CountAsync(s => s.User.IsActive);
             int inactiveStudents = totalStudents - activeStudents;
 
-            double avgGpa = await _context.Grades.AnyAsync()
-                ? Math.Round(await _context.Grades.AverageAsync(g => (double)g.Score) / 25.0, 2)
-                : 0.0;
+            double avgGpa = 0.0;
+            var allGrades = await _context.Grades.AsNoTracking().ToListAsync();
+            if (allGrades.Any())
+            {
+                var overallSubjectTotals = allGrades.GroupBy(g => new { g.StudentId, g.SubjectId })
+                  .Select(g => g.Sum(x => (double)x.Score))
+                  .ToList();
+                if (overallSubjectTotals.Any())
+                {
+                    avgGpa = Math.Round(overallSubjectTotals.Average() / 25.0, 2);
+                }
+            }
 
             var classesList = await _context.Classes
-                .AsNoTracking()
-                .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
-                .ToListAsync();
+              .AsNoTracking()
+              .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
+              .ToListAsync();
 
             var availableGradeLevels = await _context.Classes
-                .AsNoTracking()
-                .Where(c => !string.IsNullOrEmpty(c.GradeLevel))
-                .Select(c => c.GradeLevel!)
-                .Distinct()
-                .OrderBy(g => g)
-                .ToListAsync();
+              .AsNoTracking()
+              .Where(c => !string.IsNullOrEmpty(c.GradeLevel))
+              .Select(c => c.GradeLevel!)
+              .Distinct()
+              .OrderBy(g => g)
+              .ToListAsync();
 
             var viewModel = new StudentListViewModel
             {
@@ -139,8 +167,8 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // GET: Students/Details/5
-        public async Task<IActionResult> Details(int? id)
+        // GET: Students/Details/5
+        public async Task<IActionResult> Details(int? id)
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
@@ -149,15 +177,15 @@ namespace School_Management_System.Controllers
                 return NotFound();
 
             var student = await _context.Students
-                .AsNoTracking()
-                .Include(s => s.User)
-                .Include(s => s.Class)
-                .Include(s => s.Parent)
-                    .ThenInclude(p => p.User)
-                .Include(s => s.Grades)
-                    .ThenInclude(g => g.Subject)
-                .Include(s => s.Attendances)
-                .FirstOrDefaultAsync(s => s.Id == id);
+              .AsNoTracking()
+              .Include(s => s.User)
+              .Include(s => s.Class)
+              .Include(s => s.Parent)
+                .ThenInclude(p => p.User)
+              .Include(s => s.Grades)
+                .ThenInclude(g => g.Subject)
+              .Include(s => s.Attendances)
+              .FirstOrDefaultAsync(s => s.Id == id);
 
             if (student == null)
                 return NotFound();
@@ -166,20 +194,28 @@ namespace School_Management_System.Controllers
             int daysPresent = student.Attendances.Count(a => a.IsPresent);
             int daysAbsent = totalDays - daysPresent;
             double attendancePct = totalDays > 0
-                ? Math.Round((double)daysPresent / totalDays * 100.0, 1)
-                : 100.0;
+              ? Math.Round((double)daysPresent / totalDays * 100.0, 1)
+              : 100.0;
 
-            var gradeItems = student.Grades.Select(g => new SubjectGradeItem
+            // Sum Midterm + Final properly per subject for details view
+            var gradeItems = student.Grades
+        .GroupBy(g => g.SubjectId)
+        .Select(group => {
+            double totalScore = group.Sum(g => (double)g.Score);
+            string subName = group.First().Subject?.Name ?? "General Subject";
+            return new SubjectGradeItem
             {
-                SubjectName = g.Subject?.Name ?? "General Subject",
-                ExamScore = (double)g.Score,
+                SubjectName = subName,
+                ExamName = "Combined (Mid 40 + Final 60)",
+                ExamScore = Math.Round(totalScore, 1),
                 MaxScore = 100,
-                GradeLetter = g.Score >= 90 ? "A" : g.Score >= 80 ? "B" : g.Score >= 70 ? "C" : g.Score >= 60 ? "D" : "F"
-            }).ToList();
+                GradeLetter = totalScore >= 90 ? "A+" : totalScore >= 80 ? "B" : totalScore >= 70 ? "C" : totalScore >= 60 ? "D" : "F"
+            };
+        }).ToList();
 
             double avgGpa = gradeItems.Any()
-                ? Math.Round(gradeItems.Average(g => g.ExamScore) / 25.0, 2)
-                : 0.0;
+              ? Math.Round(gradeItems.Average(g => g.ExamScore) / 25.0, 2)
+              : 0.0;
 
             var viewModel = new StudentDetailsViewModel
             {
@@ -208,16 +244,16 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // GET: Students/Create
-        public async Task<IActionResult> Create()
+        // GET: Students/Create
+        public async Task<IActionResult> Create()
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
 
             var availableClasses = await _context.Classes
-                .AsNoTracking()
-                .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
-                .ToListAsync();
+              .AsNoTracking()
+              .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
+              .ToListAsync();
 
             var viewModel = new CreateStudentViewModel
             {
@@ -228,8 +264,8 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // POST: Students/Create
-        [HttpPost]
+        // POST: Students/Create
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateStudentViewModel model)
         {
@@ -240,7 +276,6 @@ namespace School_Management_System.Controllers
             {
                 var passwordHasher = new PasswordHasher<User>();
 
-                // 1. Create User account for the student (RoleId = 3 for Student)
                 var user = new User
                 {
                     FullName = model.FullName.Trim(),
@@ -257,7 +292,6 @@ namespace School_Management_System.Controllers
 
                 int? parentId = null;
 
-                // 2. Create Parent/Guardian record if Guardian Name is provided (RoleId = 4 for Parent)
                 if (!string.IsNullOrWhiteSpace(model.GuardianName))
                 {
                     var parentUser = new User
@@ -284,7 +318,6 @@ namespace School_Management_System.Controllers
                     parentId = parent.Id;
                 }
 
-                // 3. Create Student record
                 var student = new Student
                 {
                     UserId = user.Id,
@@ -302,15 +335,15 @@ namespace School_Management_System.Controllers
             }
 
             model.AvailableClasses = await _context.Classes
-                .AsNoTracking()
-                .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
-                .ToListAsync();
+              .AsNoTracking()
+              .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
+              .ToListAsync();
 
             return View(model);
         }
 
-        // GET: Students/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        // GET: Students/Edit/5
+        public async Task<IActionResult> Edit(int? id)
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
@@ -319,18 +352,18 @@ namespace School_Management_System.Controllers
                 return NotFound();
 
             var student = await _context.Students
-                .Include(s => s.User)
-                .Include(s => s.Parent)
-                    .ThenInclude(p => p.User)
-                .FirstOrDefaultAsync(s => s.Id == id);
+              .Include(s => s.User)
+              .Include(s => s.Parent)
+                .ThenInclude(p => p.User)
+              .FirstOrDefaultAsync(s => s.Id == id);
 
             if (student == null)
                 return NotFound();
 
             var availableClasses = await _context.Classes
-                .AsNoTracking()
-                .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
-                .ToListAsync();
+              .AsNoTracking()
+              .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
+              .ToListAsync();
 
             var viewModel = new EditStudentViewModel
             {
@@ -350,8 +383,8 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // POST: Students/Edit/5
-        [HttpPost]
+        // POST: Students/Edit/5
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, EditStudentViewModel model)
         {
@@ -366,10 +399,10 @@ namespace School_Management_System.Controllers
                 try
                 {
                     var student = await _context.Students
-                        .Include(s => s.User)
-                        .Include(s => s.Parent)
-                            .ThenInclude(p => p.User)
-                        .FirstOrDefaultAsync(s => s.Id == id);
+                      .Include(s => s.User)
+                      .Include(s => s.Parent)
+                        .ThenInclude(p => p.User)
+                      .FirstOrDefaultAsync(s => s.Id == id);
 
                     if (student == null)
                         return NotFound();
@@ -385,7 +418,6 @@ namespace School_Management_System.Controllers
                     student.ClassId = model.ClassId;
                     student.DateOfBirth = model.DateOfBirth;
 
-                    // Update or create Guardian details
                     if (student.Parent != null && student.Parent.User != null)
                     {
                         student.Parent.User.FullName = model.GuardianName?.Trim() ?? string.Empty;
@@ -398,7 +430,7 @@ namespace School_Management_System.Controllers
                         {
                             FullName = model.GuardianName.Trim(),
                             Phone = model.GuardianPhone?.Trim() ?? string.Empty,
-                            RoleId = 4, // Parent Role Id
+                            RoleId = 4,
                             Email = $"guardian_{Guid.NewGuid().ToString().Substring(0, 6)}@school.com",
                             CreatedAt = DateTime.Now,
                             IsActive = true
@@ -431,9 +463,9 @@ namespace School_Management_System.Controllers
             }
 
             model.AvailableClasses = await _context.Classes
-                .AsNoTracking()
-                .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
-                .ToListAsync();
+              .AsNoTracking()
+              .Select(c => new ClassDropdownItem { Id = c.Id, Name = c.Name })
+              .ToListAsync();
 
             return View(model);
         }

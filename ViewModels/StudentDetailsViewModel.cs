@@ -38,6 +38,7 @@
     public class SubjectGradeItem
     {
         public string SubjectName { get; set; } = string.Empty;
+        public string ExamName { get; set; } = string.Empty; // <-- Add this line here
         public double ExamScore { get; set; }
         public double MaxScore { get; set; } = 100;
         public string GradeLetter { get; set; } = "N/A";

@@ -3,7 +3,6 @@
     ViewData["Title"] = "Student Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
 <div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
 
     <!-- Top Student Header -->
@@ -90,6 +89,7 @@
                 <thead class="table-light">
                     <tr>
                         <th scope="col" class="border-0">Subject</th>
+                        <th scope="col" class="border-0">Exam Type</th>
                         <th scope="col" class="border-0">Grade Score</th>
                         <th scope="col" class="border-0 text-end">Status</th>
                     </tr>
@@ -101,7 +101,24 @@
                         {
                             <tr>
                                 <td class="fw-semibold text-dark">@(grade.Subject?.Name ?? "General")</td>
-                                <td class="fw-bold text-primary">@grade.Score</td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-2 px-2 py-1">
+                                        @(string.IsNullOrEmpty(grade.ExamName) ? "Exam" : grade.ExamName)
+                                    </span>
+                                </td>
+                                <td class="fw-bold text-primary">
+                                    @grade.Score
+                                    <span class="text-muted fw-normal small">
+                                        @if (!string.IsNullOrEmpty(grade.ExamName) && grade.ExamName.Contains("Final", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            @:/ 60
+                                        }
+                                        else if (!string.IsNullOrEmpty(grade.ExamName) && grade.ExamName.Contains("Midterm", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            @:/ 40
+                                        }
+                                    </span>
+                                </td>
                                 <td class="text-end">
                                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-2 px-2 py-1">Recorded</span>
                                 </td>
@@ -111,7 +128,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="3" class="text-center py-4 text-muted">
+                            <td colspan="4" class="text-center py-4 text-muted">
                                 <i class="bi bi-journal-x fs-3 d-block mb-2"></i>
                                 No grade entries recorded for this term yet.
                             </td>

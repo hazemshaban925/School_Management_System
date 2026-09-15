@@ -20,10 +20,13 @@ namespace School_Management_System.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(int? subjectId, int? classId)
+        public async Task<IActionResult> Index(int? subjectId, int? classId, string? examName)
         {
             string userRole = HttpContext.Session.GetString("UserRole") ?? "";
             int userId = HttpContext.Session.GetInt32("UserId") ?? 0;
+
+            if (string.IsNullOrEmpty(userRole))
+                return RedirectToAction("Login", "Account");
 
             if (userRole == "Student")
             {
@@ -40,11 +43,16 @@ namespace School_Management_System.Controllers
                 return RedirectToAction(nameof(ReportCard), new { id = firstStudent.Id });
             }
 
+            if (userRole != "Admin" && userRole != "Teacher")
+                return RedirectToAction("Login", "Account");
+
             var subjects = await _context.Subjects.Include(s => s.Teacher).ThenInclude(t => t.User).AsNoTracking().ToListAsync();
             ViewBag.Subjects = subjects;
 
             var classes = await _context.Classes.AsNoTracking().ToListAsync();
             ViewBag.Classes = classes;
+
+            ViewBag.ExamNames = new List<string> { "Midterm", "Final" };
 
             if (!subjectId.HasValue && subjects.Any())
             {
@@ -62,6 +70,8 @@ namespace School_Management_System.Controllers
 
             if (selectedSubject == null) return NotFound();
 
+            string targetExamName = string.IsNullOrEmpty(examName) ? "Midterm" : examName;
+
             var studentsQuery = _context.Students.Include(s => s.User).AsNoTracking();
             if (classId.HasValue && classId.Value > 0)
             {
@@ -70,8 +80,9 @@ namespace School_Management_System.Controllers
 
             var studentsInSchool = await studentsQuery.ToListAsync();
 
+            // Support both "Midterm" / "Midterm Exam" and "Final" / "Final Exam" database seed variations
             var existingGrades = await _context.Grades
-                .Where(g => g.SubjectId == subjectId.Value)
+                .Where(g => g.SubjectId == subjectId.Value && (g.ExamName == targetExamName || g.ExamName == targetExamName + " Exam"))
                 .ToListAsync();
 
             var rows = studentsInSchool.Select(s => {
@@ -87,15 +98,16 @@ namespace School_Management_System.Controllers
             }).ToList();
 
             double avgScore = rows.Any(r => r.Score > 0) ? Math.Round(rows.Where(r => r.Score > 0).Average(r => r.Score), 1) : 0.0;
-            int passCount = rows.Count(r => r.Score >= 50.0);
+            double maxScoreLimit = targetExamName.Equals("Midterm", StringComparison.OrdinalIgnoreCase) ? 40.0 : 60.0;
+            int passCount = rows.Count(r => r.Score >= (maxScoreLimit * 0.5));
             int passRate = rows.Any() ? (int)Math.Round((double)passCount / rows.Count * 100.0) : 0;
 
-            // Dynamically calculate Top Grade from current rows
             string topGradeLetter = "-";
             if (rows.Any(r => r.Score > 0))
             {
                 var maxScore = rows.Max(r => r.Score);
-                topGradeLetter = maxScore switch
+                double pct = (maxScore / maxScoreLimit) * 100.0;
+                topGradeLetter = pct switch
                 {
                     >= 90 => "A+",
                     >= 80 => "B",
@@ -111,6 +123,7 @@ namespace School_Management_System.Controllers
                 SubjectName = selectedSubject.Name,
                 Students = rows,
                 SelectedClassId = classId ?? 0,
+                SelectedExamName = targetExamName,
                 AverageScore = avgScore,
                 PassRatePercentage = passRate,
                 TopGrade = topGradeLetter
@@ -127,12 +140,13 @@ namespace School_Management_System.Controllers
             if (userRole != "Admin" && userRole != "Teacher")
                 return RedirectToAction("Login", "Account");
 
+            string targetExamName = string.IsNullOrEmpty(model.SelectedExamName) ? "Midterm" : model.SelectedExamName;
+            double maxScoreForExam = targetExamName.Equals("Midterm", StringComparison.OrdinalIgnoreCase) ? 40.0 : 60.0;
+
             foreach (var item in model.Students)
             {
-                var existingGrade = await _context.Grades
-                    .FirstOrDefaultAsync(g => g.StudentId == item.StudentId && g.SubjectId == model.SubjectId);
-
-                string letter = item.Score switch
+                double percentage = maxScoreForExam > 0 ? (item.Score / maxScoreForExam) * 100.0 : 0.0;
+                string letter = percentage switch
                 {
                     >= 90 => "A+",
                     >= 80 => "B",
@@ -141,10 +155,14 @@ namespace School_Management_System.Controllers
                     _ => "F"
                 };
 
+                var existingGrade = await _context.Grades
+                    .FirstOrDefaultAsync(g => g.StudentId == item.StudentId && g.SubjectId == model.SubjectId && (g.ExamName == targetExamName || g.ExamName == targetExamName + " Exam"));
+
                 if (existingGrade != null)
                 {
                     existingGrade.Score = item.Score;
                     existingGrade.LetterGrade = letter;
+                    existingGrade.ExamName = targetExamName;
                     _context.Update(existingGrade);
                 }
                 else
@@ -153,6 +171,7 @@ namespace School_Management_System.Controllers
                     {
                         StudentId = item.StudentId,
                         SubjectId = model.SubjectId,
+                        ExamName = targetExamName,
                         Score = item.Score,
                         LetterGrade = letter
                     };
@@ -162,11 +181,15 @@ namespace School_Management_System.Controllers
 
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Grades updated successfully!";
-            return RedirectToAction(nameof(Index), new { subjectId = model.SubjectId, classId = model.SelectedClassId });
+            return RedirectToAction(nameof(Index), new { subjectId = model.SubjectId, classId = model.SelectedClassId, examName = targetExamName });
         }
 
         public async Task<IActionResult> ReportCardList(string searchString, int? classId)
         {
+            string userRole = HttpContext.Session.GetString("UserRole") ?? "";
+            if (userRole != "Admin" && userRole != "Teacher")
+                return RedirectToAction("Login", "Account");
+
             var classes = await _context.Classes.AsNoTracking().ToListAsync();
             ViewBag.Classes = classes;
 
@@ -194,6 +217,35 @@ namespace School_Management_System.Controllers
 
         public async Task<IActionResult> ReportCard(int id)
         {
+            string userRole = HttpContext.Session.GetString("UserRole") ?? "";
+            int userId = HttpContext.Session.GetInt32("UserId") ?? 0;
+
+            if (string.IsNullOrEmpty(userRole))
+                return RedirectToAction("Login", "Account");
+
+            if (userRole == "Student")
+            {
+                var studentRecord = await _context.Students.FirstOrDefaultAsync(s => s.UserId == userId);
+                if (studentRecord == null) return NotFound();
+                id = studentRecord.Id;
+            }
+            else if (userRole == "Parent")
+            {
+                var parent = await _context.Parents.Include(p => p.Students).FirstOrDefaultAsync(p => p.UserId == userId);
+                var linkedStudentIds = parent?.Students.Select(s => s.Id).ToList() ?? new List<int>();
+
+                if (!linkedStudentIds.Contains(id))
+                {
+                    var firstChild = parent?.Students.FirstOrDefault();
+                    if (firstChild == null) return Content("No linked student found.");
+                    id = firstChild.Id;
+                }
+            }
+            else if (userRole != "Admin" && userRole != "Teacher")
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             var student = await _context.Students
                 .Include(s => s.User)
                 .Include(s => s.Class)
@@ -204,17 +256,18 @@ namespace School_Management_System.Controllers
 
             if (student == null) return NotFound();
 
+            // Sum Midterm (out of 40) + Final (out of 60) per subject to get true score out of 100
             var gradeDetails = student.Grades
                 .GroupBy(g => g.SubjectId)
                 .Select(group => {
-                    double avgScore = group.Average(g => g.Score);
+                    double totalSubjectScore = group.Sum(g => g.Score);
                     string subName = group.First().Subject?.Name ?? "General";
-                    string letter = avgScore >= 90 ? "A+" : avgScore >= 80 ? "B" : avgScore >= 70 ? "C" : avgScore >= 60 ? "D" : "F";
+                    string letter = totalSubjectScore >= 90 ? "A+" : totalSubjectScore >= 80 ? "B" : totalSubjectScore >= 70 ? "C" : totalSubjectScore >= 60 ? "D" : "F";
 
                     return new SubjectGradeDetail
                     {
                         SubjectName = subName,
-                        Score = Math.Round(avgScore, 1),
+                        Score = Math.Round(totalSubjectScore, 1),
                         LetterGrade = letter
                     };
                 }).ToList();

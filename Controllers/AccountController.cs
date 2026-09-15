@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using School_Management_System.Data;
@@ -14,6 +15,7 @@ namespace School_Management_System.Controllers
     public class AccountController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
 
         public AccountController(ApplicationDbContext context)
         {
@@ -36,15 +38,39 @@ namespace School_Management_System.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            // Fix 1: Case-insensitive email comparison and whitespace trimming
+            // Case-insensitive email comparison and whitespace trimming
             string trimmedEmail = model.Email.Trim().ToLower();
-            string passwordHash = HashPassword(model.Password);
 
             var user = _context.Users
                 .Include(u => u.Role)
-                .FirstOrDefault(x => x.Email.ToLower() == trimmedEmail && x.PasswordHash == passwordHash);
+                .FirstOrDefault(x => x.Email.ToLower() == trimmedEmail);
 
             if (user == null)
+            {
+                ModelState.AddModelError("", "Invalid Email or Password");
+                return View(model);
+            }
+
+            // 1. Try verifying with the new PasswordHasher (for Sara and new accounts)
+            var verificationResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
+
+            bool isPasswordValid = (verificationResult == PasswordVerificationResult.Success);
+
+            // 2. Fallback: If that fails, check if it's an old account using the old SHA256 hash format
+            if (!isPasswordValid)
+            {
+                string oldSha256Hash = HashPassword(model.Password);
+                if (user.PasswordHash == oldSha256Hash)
+                {
+                    isPasswordValid = true;
+
+                    // Optional (Self-Healing): Automatically upgrade old SHA256 password to the new secure PasswordHasher format!
+                    user.PasswordHash = _passwordHasher.HashPassword(user, model.Password);
+                    _context.SaveChanges();
+                }
+            }
+
+            if (!isPasswordValid)
             {
                 ModelState.AddModelError("", "Invalid Email or Password");
                 return View(model);
@@ -101,11 +127,13 @@ namespace School_Management_System.Controllers
                 FullName = model.FullName,
                 Email = trimmedEmail,
                 Phone = model.Phone,
-                PasswordHash = HashPassword(model.Password),
                 CreatedAt = DateTime.Now,
                 IsActive = true,
                 RoleId = roleId
             };
+
+            // Hash password securely using PasswordHasher
+            user.PasswordHash = _passwordHasher.HashPassword(user, model.Password);
 
             _context.Users.Add(user);
             _context.SaveChanges(); // Saves User first to obtain user.Id
@@ -143,6 +171,7 @@ namespace School_Management_System.Controllers
             return RedirectToAction("Login", "Account");
         }
 
+        // Old SHA256 helper retained purely for backward compatibility with older accounts
         private string HashPassword(string password)
         {
             using var sha = SHA256.Create();

@@ -39,12 +39,12 @@ namespace School_Management_System.Data
         {
             base.OnModelCreating(modelBuilder);
 
-// User -> Role
-modelBuilder.Entity<User>()
-    .HasOne(u => u.Role)
-    .WithMany(r => r.Users)
-    .HasForeignKey(u => u.RoleId)
-    .OnDelete(DeleteBehavior.Restrict);
+            // User -> Role
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Role)
+                .WithMany(r => r.Users)
+                .HasForeignKey(u => u.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Student -> User
             modelBuilder.Entity<Student>()
@@ -107,86 +107,87 @@ modelBuilder.Entity<User>()
                 new Role { Id = 4, Name = "Parent" }
             );
 
-           // Seed Users with exact matching SHA-256 Base64 Hashes
-modelBuilder.Entity<User>().HasData(
-    new User
-    {
-        Id = 1,
-        RoleId = 1,
-        FullName = "Alex Mercer",
-        Email = "alex.mercer@schoolmvc.edu",
-        PasswordHash = ComputeSha256Hash("Admin123!"),
-        Phone = "123-456-7890",
-        IsActive = true,
-        CreatedAt = new DateTime(2026, 1, 1)
-    },
-    new User
-    {
-        Id = 2,
-        RoleId = 2,
-        FullName = "John Doe",
-        Email = "john.doe@schoolmvc.edu",
-        PasswordHash = ComputeSha256Hash("Teacher123!"),
-        Phone = "123-456-7891",
-        IsActive = true,
-        CreatedAt = new DateTime(2026, 1, 1)
-    },
-    new User
-    {
-        Id = 3,
-        RoleId = 3,
-        FullName = "Sarah Jenkins",
-        Email = "sarah.j@example.com",
-        PasswordHash = ComputeSha256Hash("Student123!"),
-        Phone = "123-456-7892",
-        IsActive = true,
-        CreatedAt = new DateTime(2026, 1, 1)
-    },
-    new User
-    {
-        Id = 4,
-        RoleId = 4,
-        FullName = "Robert Jenkins",
-        Email = "robert.j@example.com",
-        PasswordHash = ComputeSha256Hash("Parent123!"),
-        Phone = "123-456-7893",
-        IsActive = true,
-        CreatedAt = new DateTime(2026, 1, 1)
-    },
-    new User
-    {
-        Id = 5,
-        RoleId = 2,
-        FullName = "Dr. Sarah Connor",
-        Email = "sarah.connor@schoolmvc.edu",
-        PasswordHash = ComputeSha256Hash("Teacher123!"),
-        Phone = "123-456-7894",
-        IsActive = true,
-        CreatedAt = new DateTime(2026, 1, 1)
-    },
-    new User
-    {
-        Id = 8,
-        RoleId = 3,
-        FullName = "Aliaa Ahmed",
-        Email = "aliaa.ahmed@schoolmvc.edu",
-        PasswordHash = ComputeSha256Hash("Student123!"),
-        Phone = "123-456-7895",
-        IsActive = true,
-        CreatedAt = new DateTime(2026, 1, 1)
-    },
-    new User
-    {
-        Id = 9,
-        RoleId = 3,
-        FullName = "Sama Ahmed",
-        Email = "sama.ahmed@schoolmvc.edu",
-        PasswordHash = ComputeSha256Hash("Student123!"),
-        Phone = "123-456-7896",
-        IsActive = true,
-        CreatedAt = new DateTime(2026, 1, 1)
-    }
-);
+            // Seed Users with exact matching SHA-256 Base64 Hashes
+            modelBuilder.Entity<User>().HasData(
+                new User
+                {
+                    Id = 1,
+                    RoleId = 1,
+                    FullName = "Alex Mercer",
+                    Email = "alex.mercer@schoolmvc.edu",
+                    PasswordHash = ComputeSha256Hash("Admin123!"),
+                    Phone = "123-456-7890",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 2,
+                    RoleId = 2,
+                    FullName = "John Doe",
+                    Email = "john.doe@schoolmvc.edu",
+                    PasswordHash = ComputeSha256Hash("Teacher123!"),
+                    Phone = "123-456-7891",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 3,
+                    RoleId = 3,
+                    FullName = "Sarah Jenkins",
+                    Email = "sarah.j@example.com",
+                    PasswordHash = ComputeSha256Hash("Student123!"),
+                    Phone = "123-456-7892",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 4,
+                    RoleId = 4,
+                    FullName = "Robert Jenkins",
+                    Email = "robert.j@example.com",
+                    PasswordHash = ComputeSha256Hash("Parent123!"),
+                    Phone = "123-456-7893",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 5,
+                    RoleId = 2,
+                    FullName = "Dr. Sarah Connor",
+                    Email = "sarah.connor@schoolmvc.edu",
+                    PasswordHash = ComputeSha256Hash("Teacher123!"),
+                    Phone = "123-456-7894",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 8,
+                    RoleId = 3,
+                    FullName = "Aliaa Ahmed",
+                    Email = "aliaa.ahmed@schoolmvc.edu",
+                    PasswordHash = ComputeSha256Hash("Student123!"),
+                    Phone = "123-456-7895",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                },
+                new User
+                {
+                    Id = 9,
+                    RoleId = 3,
+                    FullName = "Sama Ahmed",
+                    Email = "sama.ahmed@schoolmvc.edu",
+                    PasswordHash = ComputeSha256Hash("Student123!"),
+                    Phone = "123-456-7896",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 1, 1)
+                }
+            );
+
             // Seed Classes
             modelBuilder.Entity<Class>().HasData(
                 new Class { Id = 1, Name = "10-A", GradeLevel = "10th Grade" }
@@ -203,7 +204,7 @@ modelBuilder.Entity<User>().HasData(
                 new Parent { Id = 1, UserId = 4 }
             );
 
-            // Seed Students (Linked to existing registered Users 3, 8, and 9)
+            // Seed Students
             modelBuilder.Entity<Student>().HasData(
                 new Student
                 {
@@ -217,7 +218,7 @@ modelBuilder.Entity<User>().HasData(
                 new Student
                 {
                     Id = 2,
-                    UserId = 8, // aliaa ahmed
+                    UserId = 8,
                     StudentCode = "STU-2026-002",
                     DateOfBirth = new DateTime(2008, 1, 10),
                     ClassId = 1
@@ -225,7 +226,7 @@ modelBuilder.Entity<User>().HasData(
                 new Student
                 {
                     Id = 3,
-                    UserId = 9, // sama ahmed
+                    UserId = 9,
                     StudentCode = "STU-2026-003",
                     DateOfBirth = new DateTime(2008, 4, 12),
                     ClassId = 1
@@ -237,10 +238,10 @@ modelBuilder.Entity<User>().HasData(
                 new Subject { Id = 1, Name = "Mathematics", TeacherId = 1 }
             );
 
-            // Seed Grades (Populates GPA for Sarah with LetterGrade property included)
+            // Seed Grades (Updated to include ExamName for multiple exams per subject)
             modelBuilder.Entity<Grade>().HasData(
-                new Grade { Id = 1, StudentId = 1, SubjectId = 1, Score = 88.5, LetterGrade = "B+" },
-                new Grade { Id = 2, StudentId = 1, SubjectId = 1, Score = 91.5, LetterGrade = "A" }
+                new Grade { Id = 1, StudentId = 1, SubjectId = 1, Score = 88.5, LetterGrade = "B+", ExamName = "Midterm Exam" },
+                new Grade { Id = 2, StudentId = 1, SubjectId = 1, Score = 91.5, LetterGrade = "A", ExamName = "Final Exam" }
             );
 
             // Seed Attendance Records
