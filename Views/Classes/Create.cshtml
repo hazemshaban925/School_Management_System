@@ -1,0 +1,106 @@
+@model School_Management_System.ViewModels.ClassFormViewModel
+
+@{
+    ViewData["Title"] = "Add New Class";
+}
+
+<div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
+
+    <!-- Top Navigation -->
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-light rounded-3 border shadow-sm text-secondary fw-medium extra-small mb-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Classes
+        </a>
+        <h3 class="fw-bold text-dark mb-1">Add New Class</h3>
+        <p class="text-muted small mb-0">Create a class like \"Grade 4 - A\" and attach its subjects.</p>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h6 class="fw-bold text-dark mb-3">Class Information</h6>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Name" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="Name" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="e.g. Grade 4 - A" />
+                    <span asp-validation-for="Name" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="GradeLevel" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="GradeLevel" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="e.g. Grade 4" list="gradeLevelSuggestions" />
+                    <datalist id="gradeLevelSuggestions">
+                        <option value="Grade 9"></option>
+                        <option value="Grade 10"></option>
+                        <option value="Grade 11"></option>
+                        <option value="Grade 12"></option>
+                    </datalist>
+                    <span asp-validation-for="GradeLevel" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Room" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="Room" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="e.g. Room 201" />
+                    <span asp-validation-for="Room" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Capacity" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="Capacity" type="number" class="form-control rounded-3 py-2 text-dark extra-small" />
+                    <span asp-validation-for="Capacity" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <textarea asp-for="Description" rows="2" class="form-control rounded-3 extra-small" placeholder="Optional notes about this class"></textarea>
+                    <span asp-validation-for="Description" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label extra-small fw-semibold text-secondary">Attach Subjects</label>
+                    <p class="text-muted extra-small mb-2">Select which subjects this class will study (teachers are assigned per subject on the class details page).</p>
+                    <div class="row g-2">
+                        @foreach (var subject in Model.AvailableSubjects)
+                        {
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <div class="form-check d-flex align-items-center gap-2 bg-light rounded-3 px-3 py-2">
+                                    <input type="checkbox" name="SelectedSubjectIds" value="@subject.Id" id="subj-@subject.Id" class="form-check-input mt-0" />
+                                    <label for="subj-@subject.Id" class="form-check-label extra-small text-dark flex-grow-1">
+                                        @subject.Name
+                                        @if (!string.IsNullOrEmpty(subject.Code))
+                                        {
+                                            <span class="text-muted">(@subject.Code)</span>
+                                        }
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-end gap-2 mb-5">
+            <a asp-action="Index" class="btn btn-light rounded-3 px-4 py-2 text-secondary fw-semibold border extra-small">Cancel</a>
+            <button type="submit" class="btn btn-primary rounded-3 px-4 py-2 fw-semibold extra-small save-spinner-btn">
+                <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>
+                <span class="btn-label">Create Class</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

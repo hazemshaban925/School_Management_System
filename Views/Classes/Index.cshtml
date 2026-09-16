@@ -1,0 +1,272 @@
+@model School_Management_System.ViewModels.ClassListViewModel
+
+@{
+    ViewData["Title"] = "Classes";
+}
+
+<div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
+
+    <!-- Toast / Alerts Feedback Notification -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Top Title Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pt-1 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold text-dark mb-1 fs-3">Classes</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small text-muted">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Admin" class="text-decoration-none text-muted">Home</a></li>
+                    <li class="breadcrumb-item active fw-medium text-dark" aria-current="page">Classes</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Stat Metric Banner Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 stat-card-hover">
+                <div class="p-2 rounded-3 d-inline-block mb-2" style="background-color: #EEF2FF; width: fit-content;">
+                    <i class="fa-solid fa-school text-primary fs-5"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-0 fs-2">@Model.TotalClasses</h3>
+                <span class="text-muted extra-small fw-medium">Total Classes</span>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 stat-card-hover">
+                <div class="p-2 rounded-3 d-inline-block mb-2" style="background-color: #FEF3C7; width: fit-content;">
+                    <i class="fa-solid fa-user-graduate text-warning fs-5"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-0 fs-2">@Model.TotalStudents</h3>
+                <span class="text-muted extra-small fw-medium">Total Students</span>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 stat-card-hover">
+                <div class="p-2 rounded-3 d-inline-block mb-2" style="background-color: #D1FAE5; width: fit-content;">
+                    <i class="fa-solid fa-book-open text-success fs-5"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-0 fs-2">@Model.UniqueSubjects</h3>
+                <span class="text-muted extra-small fw-medium">Unique Subjects</span>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100 stat-card-hover">
+                <div class="p-2 rounded-3 d-inline-block mb-2" style="background-color: #E0E7FF; width: fit-content;">
+                    <i class="fa-solid fa-users text-primary fs-5" style="color: #4F46E5;"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-0 fs-2">@Model.AvgClassSize.ToString("0")</h3>
+                <span class="text-muted extra-small fw-medium">Avg Class Size</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Header + Add Button -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold text-dark mb-0">All Classes</h5>
+        <a asp-action="Create" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm fw-semibold">
+            <i class="fa-solid fa-plus me-1"></i> Add Class
+        </a>
+    </div>
+
+    <!-- Search / Filter / Sort toolbar -->
+    <form method="get" asp-action="Index" class="row g-2 mb-4 align-items-center">
+        <div class="col-12 col-md-5">
+            <div class="input-group shadow-sm rounded-3 bg-white">
+                <span class="input-group-text bg-transparent border-0 text-muted ps-3">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" name="searchTerm" value="@Model.SearchTerm" class="form-control border-0 bg-transparent py-2 ps-1 shadow-none" placeholder="Search classes, rooms...">
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <select name="gradeLevelFilter" class="form-select border-0 shadow-sm rounded-3 py-2 text-secondary fw-medium" onchange="this.form.submit()">
+                <option value="">All Grade Levels</option>
+                @foreach (var grade in Model.GradeLevels)
+                {
+                    <option value="@grade" selected="@(Model.GradeLevelFilter == grade)">@grade</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-6 col-md-4">
+            <select name="sortBy" class="form-select border-0 shadow-sm rounded-3 py-2 text-secondary fw-medium" onchange="this.form.submit()">
+                @{
+                    var sortOptions = new List<(string Value, string Text)>
+                    {
+                        ("", "Sort: Name (A-Z)"),
+                        ("name_desc", "Sort: Name (Z-A)"),
+                        ("students_desc", "Sort: Most Students"),
+                        ("students", "Sort: Fewest Students"),
+                        ("subjects_desc", "Sort: Most Subjects")
+                    };
+                }
+                @foreach (var option in sortOptions)
+                {
+                    <option value="@option.Value" selected="@(Model.SortBy == option.Value)">@option.Text</option>
+                }
+            </select>
+        </div>
+    </form>
+
+    <!-- Classes Cards Grid -->
+    @if (!Model.Classes.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+            <div class="py-4">
+                <i class="fa-solid fa-school fa-4x text-muted mb-3 opacity-50"></i>
+                <h4 class="fw-bold text-dark">No Classes Found</h4>
+                <p class="text-muted small mb-4">Try adjusting your search or create your first class.</p>
+                <a asp-action="Create" class="btn btn-primary rounded-3 px-4">
+                    <i class="fa-solid fa-plus me-1"></i> Add Class
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var classCard in Model.Classes)
+            {
+                <div class="col-12 col-md-6 col-xxl-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white h-100 card-hover p-4 d-flex flex-column">
+                        <!-- Badge top-right -->
+                        <span class="badge rounded-pill bg-primary-subtle text-primary position-absolute top-0 end-0 m-3 fw-medium">@classCard.GradeLevel</span>
+
+                        <!-- Icon -->
+                        <div class="p-3 rounded-3 d-inline-block mb-3 align-self-start" style="background-color: #EEF2FF;">
+                            <i class="fa-solid fa-school text-primary fs-4"></i>
+                        </div>
+
+                        <!-- Title + Room -->
+                        <h5 class="fw-bold text-dark mb-1">@classCard.Name</h5>
+                        <p class="text-muted small mb-3">
+                            <i class="fa-solid fa-location-dot me-1"></i>@(string.IsNullOrEmpty(classCard.Room) ? "No room assigned" : classCard.Room)
+                        </p>
+
+                        <!-- Students / Subjects counters -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="bg-light rounded-3 py-2 px-3 text-center">
+                                    <div class="fw-bold text-dark fs-5">@classCard.StudentsCount</div>
+                                    <div class="text-muted extra-small">Students</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="bg-light rounded-3 py-2 px-3 text-center">
+                                    <div class="fw-bold text-dark fs-5">@classCard.SubjectsCount</div>
+                                    <div class="text-muted extra-small">Subjects</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subjects pills -->
+                        <span class="text-muted extra-small fw-semibold text-uppercase mb-2">Subjects</span>
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            @if (classCard.SubjectNames.Any())
+                            {
+                                @foreach (var subject in classCard.SubjectNames.Take(4))
+                                {
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1 extra-small fw-medium">@subject</span>
+                                }
+                                @if (classCard.SubjectNames.Count > 4)
+                                {
+                                    <span class="badge bg-light text-muted border rounded-pill px-2 py-1 extra-small">+@(classCard.SubjectNames.Count - 4) more</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted extra-small fst-italic">No subjects attached yet</span>
+                            }
+                        </div>
+
+                        <!-- Assigned teachers avatars (photos with graceful fallback) -->
+                        @if (classCard.Teachers.Any())
+                        {
+                            <span class="text-muted extra-small fw-semibold text-uppercase mb-2">Assigned Teachers</span>
+                            <div class="d-flex align-items-center mb-3">
+                                @foreach (var teacher in classCard.Teachers.Take(4))
+                                {
+                                    <a asp-controller="Teachers" asp-action="Details" asp-route-id="@teacher.Id" class="text-decoration-none" title="@teacher.FullName"
+                                       style="margin-left: -8px;" aria-hidden="false">@await Html.PartialAsync("_TeacherAvatar", teacher, new ViewDataDictionary(ViewData) { { "Size", 32 } })</a>
+                                }
+                                <span class="text-muted extra-small ms-2">@classCard.Teachers.Count teacher@(classCard.Teachers.Count == 1 ? "" : "s")</span>
+                            </div>
+                        }
+
+                        <!-- Footer: view students -->
+                        <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                            <a asp-action="Details" asp-route-id="@classCard.Id" class="text-decoration-none fw-semibold small">
+                                View students <i class="fa-solid fa-chevron-right ms-1" style="font-size: 10px;"></i>
+                            </a>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Edit" asp-route-id="@classCard.Id" class="btn btn-link text-secondary p-0" title="Edit Class"><i class="fa-solid fa-pen-to-square"></i></a>
+                                <a asp-action="Delete" asp-route-id="@classCard.Id" class="btn btn-link text-danger p-0" title="Delete Class"><i class="fa-solid fa-trash-can"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Classes pagination">
+                <ul class="pagination pagination-sm justify-content-center m-0">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-gradeLevelFilter="@Model.GradeLevelFilter"
+                           asp-route-sortBy="@Model.SortBy">Previous</a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@i"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-gradeLevelFilter="@Model.GradeLevelFilter"
+                               asp-route-sortBy="@Model.SortBy">@i</a>
+                    </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-gradeLevelFilter="@Model.GradeLevelFilter"
+                           asp-route-sortBy="@Model.SortBy">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+@functions {
+    private static string GetInitials(string fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName)) return "?";
+        var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2 ? $"{parts[0][0]}{parts[1][0]}".ToUpper() : parts[0][0].ToString().ToUpper();
+    }
+}

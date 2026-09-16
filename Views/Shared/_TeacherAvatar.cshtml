@@ -1,0 +1,50 @@
+@model School_Management_System.ViewModels.TeacherAvatarItem
+@{
+    var size = (int)(ViewData["Size"] ?? 32);
+    var fontSize = Math.Max(9, size / 3);
+
+    var initials = "?";
+    if (!string.IsNullOrWhiteSpace(Model.FullName))
+    {
+        var parts = Model.FullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = parts.Length >= 2 ? $"{parts[0][0]}{parts[1][0]}".ToUpper() : parts[0][0].ToString().ToUpper();
+    }
+
+    // Server-side sanity check: a URL with spaces or no image extension is bad data
+    // (e.g. a person's name stored by mistake) - skip straight to the initials avatar.
+    string? validUrl = null;
+    if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        var trimmed = Model.ImageUrl.Trim();
+        var ok = !trimmed.Contains(' ');
+        if (ok)
+        {
+            if (trimmed.StartsWith("http://") || trimmed.StartsWith("https://"))
+            {
+                validUrl = trimmed;
+            }
+            else if (trimmed.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                  || trimmed.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                  || trimmed.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                  || trimmed.EndsWith(".gif", StringComparison.OrdinalIgnoreCase)
+                  || trimmed.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+            {
+                validUrl = trimmed.StartsWith("/") ? trimmed : "/uploads/" + trimmed.TrimStart('/');
+            }
+        }
+    }
+
+    var wrapStyle = $"width:{size}px;height:{size}px;font-size:{fontSize}px;";
+}
+<span class="teacher-avatar d-inline-flex position-relative flex-shrink-0" style="@wrapStyle">
+    @if (validUrl != null)
+    {
+        <img src="@validUrl"
+             alt="@Model.FullName"
+             class="rounded-circle object-fit-cover position-absolute top-0 start-0 w-100 h-100"
+             style="border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15);"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+    }
+    <span class="rounded-circle d-flex align-items-center justify-content-center text-white fw-semibold w-100 h-100"
+          style="display:@(validUrl != null ? "none" : "flex"); background: linear-gradient(135deg, #2563EB, #1E3A8A); border: 2px solid #fff;">@initials</span>
+</span>

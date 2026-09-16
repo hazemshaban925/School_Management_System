@@ -18,6 +18,6 @@ namespace School_Management_System.Models
 
         public int RoleId { get; set; }
 
-        public Role Role { get; set; }
+        public Role? Role { get; set; }
     }
 }

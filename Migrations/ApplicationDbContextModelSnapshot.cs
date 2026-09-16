@@ -22,6 +22,98 @@ namespace School_Management_System.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ClassSubject", b =>
+                {
+                    b.Property<int>("ClassesId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ClassesId", "SubjectsId");
+
+                    b.HasIndex("SubjectsId");
+
+                    b.ToTable("ClassSubject");
+
+                    b.HasData(
+                        new
+                        {
+                            ClassesId = 1,
+                            SubjectsId = 1
+                        },
+                        new
+                        {
+                            ClassesId = 1,
+                            SubjectsId = 3
+                        },
+                        new
+                        {
+                            ClassesId = 1,
+                            SubjectsId = 5
+                        },
+                        new
+                        {
+                            ClassesId = 1,
+                            SubjectsId = 7
+                        },
+                        new
+                        {
+                            ClassesId = 2,
+                            SubjectsId = 2
+                        },
+                        new
+                        {
+                            ClassesId = 2,
+                            SubjectsId = 4
+                        },
+                        new
+                        {
+                            ClassesId = 2,
+                            SubjectsId = 5
+                        },
+                        new
+                        {
+                            ClassesId = 2,
+                            SubjectsId = 8
+                        },
+                        new
+                        {
+                            ClassesId = 3,
+                            SubjectsId = 2
+                        },
+                        new
+                        {
+                            ClassesId = 3,
+                            SubjectsId = 4
+                        },
+                        new
+                        {
+                            ClassesId = 3,
+                            SubjectsId = 6
+                        },
+                        new
+                        {
+                            ClassesId = 4,
+                            SubjectsId = 1
+                        },
+                        new
+                        {
+                            ClassesId = 4,
+                            SubjectsId = 3
+                        },
+                        new
+                        {
+                            ClassesId = 4,
+                            SubjectsId = 7
+                        },
+                        new
+                        {
+                            ClassesId = 4,
+                            SubjectsId = 8
+                        });
+                });
+
             modelBuilder.Entity("School_Management_System.Models.Announcement", b =>
                 {
                     b.Property<int>("Id")
@@ -187,12 +279,21 @@ namespace School_Management_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("GradeLevel")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Room")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -203,8 +304,34 @@ namespace School_Management_System.Migrations
                         new
                         {
                             Id = 1,
-                            GradeLevel = "10th Grade",
-                            Name = "10-A"
+                            Capacity = 30,
+                            GradeLevel = "Grade 10",
+                            Name = "Grade 10 - A",
+                            Room = "Room 201"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 30,
+                            GradeLevel = "Grade 11",
+                            Name = "Grade 11 - B",
+                            Room = "Room 305"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 30,
+                            GradeLevel = "Grade 12",
+                            Name = "Grade 12 - A",
+                            Room = "Room 210"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Capacity = 30,
+                            GradeLevel = "Grade 9",
+                            Name = "Grade 9 - C",
+                            Room = "Room 102"
                         });
                 });
 
@@ -273,7 +400,7 @@ namespace School_Management_System.Migrations
                         new
                         {
                             Id = 1,
-                            ExamName = "Midterm Exam",
+                            ExamName = "",
                             LetterGrade = "B+",
                             Score = 88.5,
                             StudentId = 1,
@@ -282,7 +409,7 @@ namespace School_Management_System.Migrations
                         new
                         {
                             Id = 2,
-                            ExamName = "Final Exam",
+                            ExamName = "",
                             LetterGrade = "A",
                             Score = 91.5,
                             StudentId = 1,
@@ -424,11 +551,20 @@ namespace School_Management_System.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("TeacherId")
+                    b.Property<int?>("TeacherId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -441,8 +577,78 @@ namespace School_Management_System.Migrations
                         new
                         {
                             Id = 1,
+                            Code = "MATH-101",
+                            Credits = 4,
+                            Description = "Algebra, geometry and introductory calculus.",
                             Name = "Mathematics",
                             TeacherId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "STAT-201",
+                            Credits = 3,
+                            Description = "Probability, data analysis and interpretation.",
+                            Name = "Statistics",
+                            TeacherId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "PHYS-101",
+                            Credits = 4,
+                            Description = "Mechanics, thermodynamics and waves.",
+                            Name = "Physics",
+                            TeacherId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "CHEM-201",
+                            Credits = 4,
+                            Description = "Organic and inorganic chemistry fundamentals.",
+                            Name = "Chemistry",
+                            TeacherId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "ENG-101",
+                            Credits = 3,
+                            Description = "Classic and modern literary analysis.",
+                            Name = "English Literature"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "ENG-201",
+                            Credits = 2,
+                            Description = "Narrative technique and composition.",
+                            Name = "Creative Writing"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "HIS-101",
+                            Credits = 3,
+                            Description = "World history from antiquity to the modern era.",
+                            Name = "History"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "BIO-101",
+                            Credits = 4,
+                            Description = "Cell biology, genetics and ecology.",
+                            Name = "Biology"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "GEO-101",
+                            Credits = 2,
+                            Description = "Physical and human geography.",
+                            Name = "Geography"
                         });
                 });
 
@@ -520,6 +726,68 @@ namespace School_Management_System.Migrations
                     b.HasIndex("SubjectId");
 
                     b.ToTable("Timetables");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ClassId = 1,
+                            DayOfWeek = "Sunday",
+                            EndTime = new TimeSpan(0, 9, 30, 0, 0),
+                            RoomNumber = "201",
+                            StartTime = new TimeSpan(0, 8, 0, 0, 0),
+                            SubjectId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ClassId = 1,
+                            DayOfWeek = "Monday",
+                            EndTime = new TimeSpan(0, 9, 30, 0, 0),
+                            RoomNumber = "201",
+                            StartTime = new TimeSpan(0, 8, 0, 0, 0),
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ClassId = 1,
+                            DayOfWeek = "Tuesday",
+                            EndTime = new TimeSpan(0, 11, 30, 0, 0),
+                            RoomNumber = "204",
+                            StartTime = new TimeSpan(0, 10, 0, 0, 0),
+                            SubjectId = 5
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ClassId = 1,
+                            DayOfWeek = "Wednesday",
+                            EndTime = new TimeSpan(0, 11, 30, 0, 0),
+                            RoomNumber = "207",
+                            StartTime = new TimeSpan(0, 10, 0, 0, 0),
+                            SubjectId = 7
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ClassId = 2,
+                            DayOfWeek = "Monday",
+                            EndTime = new TimeSpan(0, 13, 30, 0, 0),
+                            RoomNumber = "305",
+                            StartTime = new TimeSpan(0, 12, 0, 0, 0),
+                            SubjectId = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ClassId = 2,
+                            DayOfWeek = "Tuesday",
+                            EndTime = new TimeSpan(0, 13, 30, 0, 0),
+                            RoomNumber = "Lab 2",
+                            StartTime = new TimeSpan(0, 12, 0, 0, 0),
+                            SubjectId = 8
+                        });
                 });
 
             modelBuilder.Entity("School_Management_System.Models.User", b =>
@@ -641,6 +909,21 @@ namespace School_Management_System.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClassSubject", b =>
+                {
+                    b.HasOne("School_Management_System.Models.Class", null)
+                        .WithMany()
+                        .HasForeignKey("ClassesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("School_Management_System.Models.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("School_Management_System.Models.Assignment", b =>
                 {
                     b.HasOne("School_Management_System.Models.Subject", "Subject")
@@ -751,8 +1034,7 @@ namespace School_Management_System.Migrations
                     b.HasOne("School_Management_System.Models.Teacher", "Teacher")
                         .WithMany("Subjects")
                         .HasForeignKey("TeacherId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Teacher");
                 });

@@ -1,0 +1,80 @@
+@model School_Management_System.ViewModels.ClassAssignSubjectViewModel
+
+@{
+    ViewData["Title"] = $"Attach Subject - {Model.ClassName}";
+}
+
+<div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
+
+    <!-- Top Navigation -->
+    <div class="mb-4">
+        <a asp-action="Details" asp-route-id="@Model.ClassId" class="btn btn-light rounded-3 border shadow-sm text-secondary fw-medium extra-small mb-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Class
+        </a>
+        <h3 class="fw-bold text-dark mb-1">Attach Subject to @Model.ClassName</h3>
+        <p class="text-muted small mb-0">Choose an existing subject or create a brand-new one, and optionally assign its teacher.</p>
+    </div>
+
+    <form asp-action="AssignSubject" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ClassId" />
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h6 class="fw-bold text-dark mb-3">Subject</h6>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="SubjectId" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <select asp-for="SubjectId" class="form-select rounded-3 py-2 text-dark extra-small">
+                        <option value="">-- Select an existing subject --</option>
+                        @foreach (var subject in Model.AvailableSubjects)
+                        {
+                            <option value="@subject.Id" selected="@(Model.SubjectId == subject.Id)">@subject.Name@(string.IsNullOrEmpty(subject.Code) ? "" : $" ({subject.Code})")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SubjectId" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="NewSubjectName" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="NewSubjectName" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="Or type a new subject name..." />
+                    <span asp-validation-for="NewSubjectName" class="text-danger extra-small d-block mt-1"></span>
+                    <div class="form-text extra-small text-muted">If filled, this creates a new subject and takes priority over the dropdown.</div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="TeacherId" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <select asp-for="TeacherId" class="form-select rounded-3 py-2 text-dark extra-small">
+                        <option value="">-- Assign later --</option>
+                        @foreach (var teacher in Model.AvailableTeachers)
+                        {
+                            <option value="@teacher.Id" selected="@(Model.TeacherId == teacher.Id)">@teacher.FullName (@teacher.Specialization)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="TeacherId" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-end gap-2 mb-5">
+            <a asp-action="Details" asp-route-id="@Model.ClassId" class="btn btn-light rounded-3 px-4 py-2 text-secondary fw-semibold border extra-small">Cancel</a>
+            <button type="submit" class="btn btn-primary rounded-3 px-4 py-2 fw-semibold extra-small save-spinner-btn">
+                <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>
+                <span class="btn-label">Attach Subject</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // If the user types a new subject name, auto-clear the dropdown selection for clarity.
+        document.getElementById('NewSubjectName')?.addEventListener('input', function () {
+            if (this.value.trim().length > 0) {
+                document.getElementById('SubjectId').value = '';
+            }
+        });
+    </script>
+}
