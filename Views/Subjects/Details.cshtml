@@ -1,0 +1,142 @@
+@model School_Management_System.Models.Subject
+
+@{
+    ViewData["Title"] = $"Subject: {Model.Name}";
+    var avgScore = (double?)ViewBag.AverageScore;
+    var gradesCount = (int)ViewBag.GradesCount;
+}
+
+<div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
+
+    <!-- Top Navigation Breadcrumb -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-0">@Model.Name</h3>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 small text-muted">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Admin" class="text-decoration-none text-muted">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-muted">Subjects</a></li>
+                    <li class="breadcrumb-item active text-dark" aria-current="page">@Model.Name</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-light rounded-3 border shadow-sm px-3 text-secondary fw-medium">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Subjects
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary rounded-3 px-3 py-2 fw-medium extra-small shadow-sm">
+                <i class="fa-solid fa-pen me-1"></i> Edit Subject
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: subject summary -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="p-3 rounded-3 d-inline-block mb-3 align-self-start" style="background-color: #EEF2FF;">
+                    <i class="fa-solid fa-book-open text-primary fs-4"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-1">@Model.Name</h4>
+                @if (!string.IsNullOrEmpty(Model.Code))
+                {
+                    <p class="text-muted small mb-3">@Model.Code</p>
+                }
+                else
+                {
+                    <p class="text-muted small mb-3 fst-italic">No course code</p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <p class="text-muted extra-small border-top pt-3">@Model.Description</p>
+                }
+
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 extra-small fw-semibold">@Model.Credits credits</span>
+                    <span class="badge bg-light text-secondary border rounded-pill px-3 py-2 extra-small fw-semibold">@Model.Classes.Count class(es)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle: teacher + classes -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3">Assigned Teacher</h6>
+                @if (Model.Teacher != null)
+                {
+                    <a asp-controller="Teachers" asp-action="Details" asp-route-id="@Model.Teacher.Id" class="d-flex align-items-center gap-3 text-decoration-none mb-3">
+                        <img src="@(string.IsNullOrEmpty(Model.Teacher.ProfilePictureUrl) ? "/images/default-avatar.png" : Model.Teacher.ProfilePictureUrl)"
+                             alt="@Model.Teacher.User.FullName" class="rounded-circle object-fit-cover" style="width: 48px; height: 48px;"
+                             onerror="this.onerror=null;this.src='/images/default-avatar.png';" />
+                        <div>
+                            <div class="fw-semibold text-dark small">@Model.Teacher.User.FullName</div>
+                            <div class="text-muted extra-small">@Model.Teacher.Specialization</div>
+                        </div>
+                    </a>
+                }
+                else
+                {
+                    <div class="text-muted small fst-italic mb-3">
+                        <i class="fa-solid fa-user-slash me-1"></i> No teacher assigned yet - assign one from Edit Subject.
+                    </div>
+                }
+
+                <h6 class="fw-bold text-dark mb-3 border-top pt-3">Attached Classes</h6>
+                @if (Model.Classes.Any())
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var cls in Model.Classes)
+                        {
+                            <a asp-controller="Classes" asp-action="Details" asp-route-id="@cls.Id" class="badge bg-light text-secondary border rounded-3 px-3 py-2 extra-small text-decoration-none">@cls.Name</a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-muted small fst-italic">
+                        <i class="fa-solid fa-school-circle-xmark me-1"></i> Not attached to any class yet.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Right: performance -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h6 class="fw-bold text-dark mb-3">Performance</h6>
+                @if (avgScore.HasValue)
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <h2 class="fw-bold text-success mb-0">@avgScore%</h2>
+                        <span class="text-muted extra-small">average score</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px;">
+                        <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: @avgScore%;"></div>
+                    </div>
+                    <p class="text-muted extra-small mt-3 mb-0">Based on @gradesCount recorded grade(s) for this subject.</p>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-chart-simple fa-3x text-muted mb-3 opacity-50"></i>
+                        <p class="text-muted extra-small mb-0">No grades recorded for this subject yet.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mt-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h6 class="fw-bold text-dark mb-1 text-danger">Danger Zone</h6>
+                <span class="text-muted extra-small">Deleting a subject detaches it from classes and removes its timetable slots. Subjects with grades cannot be deleted.</span>
+            </div>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger rounded-3 px-3 py-2 fw-medium extra-small">
+                <i class="fa-solid fa-trash-can me-1"></i> Delete Subject
+            </a>
+        </div>
+    </div>
+</div>

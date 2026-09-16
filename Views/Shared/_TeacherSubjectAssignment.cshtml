@@ -1,0 +1,65 @@
+@model School_Management_System.ViewModels.TeacherFormViewModel
+@{
+    var allSubjects = (List<School_Management_System.Models.Subject>?)ViewBag.Subjects ?? new();
+    var selectedIds = Model.SelectedSubjectIds ?? new List<int>();
+}
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <h6 class="fw-bold text-dark mb-1">Subject Assignment</h6>
+    <p class="text-muted extra-small mb-3">
+        Tick every subject this teacher handles — or type a brand-new subject name to create and assign it in one step.
+    </p>
+
+    <!-- Add-new-subject quick input -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6">
+            <label asp-for="NewSubjectName" class="form-label extra-small fw-semibold text-secondary"></label>
+            <div class="input-group">
+                <input asp-for="NewSubjectName" class="form-control rounded-start-3 py-2 text-dark extra-small" placeholder="e.g. Environmental Science" />
+                <span class="input-group-text bg-transparent border-0 text-muted" title="Creates the subject and assigns it to this teacher on save">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </span>
+            </div>
+            <span asp-validation-for="NewSubjectName" class="text-danger extra-small d-block mt-1"></span>
+        </div>
+    </div>
+
+    <!-- Multi-subject checkbox grid -->
+    <span class="text-muted extra-small fw-semibold text-uppercase d-block mb-2">Existing Subjects</span>
+    @if (allSubjects.Any())
+    {
+        <div class="row g-2">
+            @foreach (var subject in allSubjects)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="form-check d-flex align-items-center gap-2 bg-light rounded-3 px-3 py-2 mb-0 subject-check">
+                        <input type="checkbox"
+                               name="SelectedSubjectIds"
+                               value="@subject.Id"
+                               id="subj-@subject.Id"
+                               class="form-check-input mt-0"
+                               checked="@(selectedIds.Contains(subject.Id))" />
+                        <label for="subj-@subject.Id" class="form-check-label extra-small text-dark flex-grow-1 d-flex justify-content-between align-items-center">
+                            <span class="text-truncate">@subject.Name</span>
+                            @if (!string.IsNullOrEmpty(subject.Code))
+                            {
+                                <span class="text-muted ms-2 flex-shrink-0">@subject.Code</span>
+                            }
+                        </label>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-muted extra-small fst-italic bg-light rounded-3 px-3 py-3 text-center">
+            No subjects exist yet — type a new subject name above to create the first one.
+        </div>
+    }
+
+    <div class="alert alert-info bg-info bg-opacity-10 border-0 text-info extra-small rounded-3 mt-3 mb-0">
+        <i class="fa-solid fa-circle-info me-1"></i>
+        Classes are managed from the <a href="@Url.Action("Index", "Classes")" class="fw-semibold">Classes</a> page, where each subject of a class gets its teacher.
+    </div>
+</div>

@@ -400,7 +400,7 @@ namespace School_Management_System.Migrations
                         new
                         {
                             Id = 1,
-                            ExamName = "Midterm Exam",
+                            ExamName = "",
                             LetterGrade = "B+",
                             Score = 88.5,
                             StudentId = 1,
@@ -409,7 +409,7 @@ namespace School_Management_System.Migrations
                         new
                         {
                             Id = 2,
-                            ExamName = "Final Exam",
+                            ExamName = "",
                             LetterGrade = "A",
                             Score = 91.5,
                             StudentId = 1,

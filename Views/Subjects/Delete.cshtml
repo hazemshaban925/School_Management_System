@@ -1,0 +1,59 @@
+@model School_Management_System.Models.Subject
+
+@{
+    ViewData["Title"] = $"Delete Subject: {Model.Name}";
+}
+
+<div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
+
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-light rounded-3 border shadow-sm text-secondary fw-medium extra-small mb-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Subjects
+        </a>
+        <h3 class="fw-bold text-danger mb-1">Delete Subject</h3>
+        <p class="text-muted small mb-0">This action cannot be undone.</p>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="p-3 rounded-3" style="background-color: #FEE2E2;">
+                <i class="fa-solid fa-book text-danger fs-4"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold text-dark mb-0">@Model.Name</h5>
+                <span class="text-muted small">@(!string.IsNullOrEmpty(Model.Code) ? Model.Code : "No course code")</span>
+            </div>
+        </div>
+
+        <p class="text-muted small mb-1">Deleting this subject will:</p>
+        <ul class="text-muted small">
+            <li>Detach it from <strong>@Model.Classes.Count</strong> class(es).</li>
+            <li>Remove its timetable slots.</li>
+            <li>Be <strong>blocked</strong> if student grades reference it (nothing is lost silently).</li>
+        </ul>
+
+        @if (Model.Teacher != null)
+        {
+            <div class="alert alert-warning bg-warning-subtle border-0 text-warning-emphasis extra-small rounded-3">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                This subject is currently assigned to <strong>@Model.Teacher.User.FullName</strong> and will be removed from their profile.
+            </div>
+        }
+
+        <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 mt-3">
+            @Html.AntiForgeryToken()
+            <a asp-action="Index" class="btn btn-light rounded-3 px-4 py-2 text-secondary fw-semibold border extra-small">Cancel</a>
+            <button type="submit" class="btn btn-danger rounded-3 px-4 py-2 fw-semibold extra-small">
+                <i class="fa-solid fa-trash-can me-1"></i> Yes, Delete This Subject
+            </button>
+        </form>
+    </div>
+</div>

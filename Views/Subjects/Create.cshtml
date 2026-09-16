@@ -1,0 +1,85 @@
+@model School_Management_System.ViewModels.SubjectFormViewModel
+
+@{
+    ViewData["Title"] = "Add New Subject";
+    var teachers = (List<School_Management_System.ViewModels.TeacherOptionItem>)ViewBag.AvailableTeachers!;
+}
+
+<div class="container-fluid px-3 px-md-4 py-2 overflow-x-hidden">
+
+    <!-- Top Navigation -->
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-light rounded-3 border shadow-sm text-secondary fw-medium extra-small mb-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Subjects
+        </a>
+        <h3 class="fw-bold text-dark mb-1">Add New Subject</h3>
+        <p class="text-muted small mb-0">Define the subject, its credits and optionally assign a teacher.</p>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h6 class="fw-bold text-dark mb-3">Subject Information</h6>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Name" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="Name" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="e.g. Mathematics" />
+                    <span asp-validation-for="Name" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Code" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="Code" class="form-control rounded-3 py-2 text-dark extra-small" placeholder="e.g. MATH-101" />
+                    <span asp-validation-for="Code" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Credits" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <input asp-for="Credits" type="number" class="form-control rounded-3 py-2 text-dark extra-small" />
+                    <span asp-validation-for="Credits" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="TeacherId" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <select asp-for="TeacherId" class="form-select rounded-3 py-2 text-dark extra-small">
+                        <option value="">-- Assign later --</option>
+                        @foreach (var teacher in teachers)
+                        {
+                            <option value="@teacher.Id">@teacher.FullName (@teacher.Specialization)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="TeacherId" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label extra-small fw-semibold text-secondary"></label>
+                    <textarea asp-for="Description" rows="2" class="form-control rounded-3 extra-small" placeholder="Brief description of the subject"></textarea>
+                    <span asp-validation-for="Description" class="text-danger extra-small d-block mt-1"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-end gap-2 mb-5">
+            <a asp-action="Index" class="btn btn-light rounded-3 px-4 py-2 text-secondary fw-semibold border extra-small">Cancel</a>
+            <button type="submit" class="btn btn-primary rounded-3 px-4 py-2 fw-semibold extra-small save-spinner-btn">
+                <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>
+                <span class="btn-label">Create Subject</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
