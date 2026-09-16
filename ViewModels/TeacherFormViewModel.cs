@@ -45,6 +45,13 @@ namespace School_Management_System.ViewModels
 
         public string? ExistingPhotoPath { get; set; }
 
+        // Multi-subject assignment: checked subjects from the grid
         public List<int> SelectedSubjectIds { get; set; } = new List<int>();
+
+        // Optional: type a brand-new subject name to create & assign it on save
+        [StringLength(60, ErrorMessage = "Subject name cannot exceed 60 characters.")]
+        [RegularExpression(@"^[^<>]*$", ErrorMessage = "Subject name contains invalid characters.")]
+        [Display(Name = "Add New Subject")]
+        public string? NewSubjectName { get; set; }
     }
 }

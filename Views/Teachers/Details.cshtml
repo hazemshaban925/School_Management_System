@@ -33,7 +33,8 @@
                 <div class="rounded-circle overflow-hidden d-flex align-items-center justify-content-center text-white fw-bold fs-2 shadow-sm" style="width: 80px; height: 80px; background: linear-gradient(135deg, #1E3A8A, #3B82F6);">
                     @if (!string.IsNullOrEmpty(Model.ProfileImageUrl) && Model.ProfileImageUrl != "/images/default-avatar.png")
                     {
-                        <img src="@Model.ProfileImageUrl" alt="@Model.FullName" style="width: 100%; height: 100%; object-fit: cover;" />
+                        <img src="@Model.ProfileImageUrl" alt="@Model.FullName" style="width: 100%; height: 100%; object-fit: cover;"
+                             onerror="this.style.display='none';" />
                     }
                     else
                     {
@@ -73,7 +74,7 @@
                         <i class="fa-solid fa-book text-primary fs-4"></i>
                     </div>
                     <div>
-                        <h3 class="fw-bold text-dark mb-0 fs-3">@(Model.SubjectsCount == 0 ? 2 : Model.SubjectsCount)</h3>
+                        <h3 class="fw-bold text-dark mb-0 fs-3">@Model.SubjectsCount</h3>
                         <span class="text-muted extra-small">Subjects</span>
                     </div>
                 </div>
@@ -87,7 +88,7 @@
                         <i class="fa-solid fa-chalkboard-user text-warning fs-4"></i>
                     </div>
                     <div>
-                        <h3 class="fw-bold text-dark mb-0 fs-3">@(Model.ClassesCount == 0 ? 2 : Model.ClassesCount)</h3>
+                        <h3 class="fw-bold text-dark mb-0 fs-3">@Model.ClassesCount</h3>
                         <span class="text-muted extra-small">Classes</span>
                     </div>
                 </div>
@@ -180,15 +181,23 @@
                     }
                     else
                     {
-                        <span class="badge bg-primary-subtle text-primary rounded-3 px-2.5 py-1.5 extra-small">Mathematics</span>
-                        <span class="badge bg-primary-subtle text-primary rounded-3 px-2.5 py-1.5 extra-small">Statistics</span>
+                        <span class="text-muted extra-small fst-italic">No subjects assigned yet - add some from the profile edit page.</span>
                     }
                 </div>
 
                 <span class="text-muted extra-small fw-semibold d-block text-uppercase mb-2">Assigned Classes</span>
                 <div class="d-flex flex-wrap gap-2">
-                    <span class="badge bg-light text-secondary border rounded-3 px-2.5 py-1.5 extra-small">Grade 10 - A</span>
-                    <span class="badge bg-light text-secondary border rounded-3 px-2.5 py-1.5 extra-small">Grade 11 - B</span>
+                    @if (Model.TaughtClasses != null && Model.TaughtClasses.Any())
+                    {
+                        foreach (var cls in Model.TaughtClasses)
+                        {
+                            <a href="@Url.Action("Details", "Classes", new { id = cls.Id })" class="badge bg-light text-secondary border rounded-3 px-2.5 py-1.5 extra-small text-decoration-none">@cls.Name</a>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted extra-small fst-italic">Not assigned to any class yet.</span>
+                    }
                 </div>
             </div>
         </div>
@@ -212,55 +221,33 @@
         <h6 class="fw-bold text-dark mb-1">Subject Performance Breakdown</h6>
         <span class="text-muted extra-small mb-4 d-block">Average student scores by subject</span>
 
-        <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-                <span class="fw-medium text-dark extra-small">Math</span>
-                <span class="fw-bold text-dark extra-small">88%</span>
-            </div>
-            <div class="progress rounded-pill" style="height: 8px;">
-                <div class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: 88%;"></div>
-            </div>
-        </div>
+        @if (Model.SubjectPerformance != null && Model.SubjectPerformance.Any(p => p.AverageScore > 0))
+        {
+            var barColors = new[] { "bg-primary", "bg-info", "bg-warning", "bg-success", "bg-danger", "bg-secondary" };
+            var chartColors = new[] { "#3B82F6", "#1E40AF", "#F59E0B", "#10B981", "#EF4444", "#6B7280" };
+            var perfItems = Model.SubjectPerformance.Where(p => p.AverageScore > 0).ToList();
 
-        <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-                <span class="fw-medium text-dark extra-small">Physics</span>
-                <span class="fw-bold text-dark extra-small">82%</span>
+            for (int i = 0; i < perfItems.Count; i++)
+            {
+                var item = perfItems[i];
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium text-dark extra-small">@item.SubjectName</span>
+                        <span class="fw-bold text-dark extra-small">@item.AverageScore%</span>
+                    </div>
+                    <div class="progress rounded-pill" style="height: 8px;">
+                        <div class="progress-bar @barColors[i % barColors.Length] rounded-pill" role="progressbar" style="width: @item.AverageScore%;"></div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-4">
+                <i class="fa-solid fa-chart-simple fa-2x text-muted mb-2 opacity-50"></i>
+                <p class="text-muted extra-small mb-0">No grade data available yet to compute subject performance.</p>
             </div>
-            <div class="progress rounded-pill" style="height: 8px;">
-                <div class="progress-bar bg-info rounded-pill" role="progressbar" style="width: 82%;"></div>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-                <span class="fw-medium text-dark extra-small">English</span>
-                <span class="fw-bold text-dark extra-small">91%</span>
-            </div>
-            <div class="progress rounded-pill" style="height: 8px;">
-                <div class="progress-bar bg-warning rounded-pill" role="progressbar" style="width: 91%;"></div>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-                <span class="fw-medium text-dark extra-small">History</span>
-                <span class="fw-bold text-dark extra-small">79%</span>
-            </div>
-            <div class="progress rounded-pill" style="height: 8px;">
-                <div class="progress-bar bg-success rounded-pill" role="progressbar" style="width: 79%;"></div>
-            </div>
-        </div>
-
-        <div>
-            <div class="d-flex justify-content-between mb-1">
-                <span class="fw-medium text-dark extra-small">Biology</span>
-                <span class="fw-bold text-dark extra-small">85%</span>
-            </div>
-            <div class="progress rounded-pill" style="height: 8px;">
-                <div class="progress-bar bg-danger rounded-pill" role="progressbar" style="width: 85%;"></div>
-            </div>
-        </div>
+        }
     </div>
 
 </div>
@@ -269,14 +256,26 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            var ctx = document.getElementById('teachingChart').getContext('2d');
-            new Chart(ctx, {
+            var ctx = document.getElementById('teachingChart');
+            if (!ctx) return;
+
+            var perfData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                (Model.SubjectPerformance ?? new List<School_Management_System.ViewModels.SubjectPerformanceItem>())
+                    .Where(p => p.AverageScore > 0)
+                    .Select(p => new { name = p.SubjectName, score = p.AverageScore })
+                    .ToList()));
+
+            var hasData = perfData.length > 0;
+
+            new Chart(ctx.getContext('2d'), {
                 type: 'bar',
                 data: {
-                    labels: ['Math', 'Physics', 'English', 'History', 'Biology'],
+                    labels: hasData ? perfData.map(function (p) { return p.name; }) : ['No data'],
                     datasets: [{
-                        data: [88, 82, 91, 79, 85],
-                        backgroundColor: ['#3B82F6', '#1E40AF', '#F59E0B', '#10B981', '#EF4444'],
+                        data: hasData ? perfData.map(function (p) { return p.score; }) : [0],
+                        backgroundColor: hasData
+                            ? ['#3B82F6', '#1E40AF', '#F59E0B', '#10B981', '#EF4444', '#6B7280'].slice(0, perfData.length)
+                            : ['#E2E8F0'],
                         borderRadius: 6
                     }]
                 },

@@ -171,7 +171,7 @@
     else
     {
         <div class="row g-4">
-            @foreach (var teacher in Model.Teachers)
+            @foreach (var teacher in Model.Teachers.Take(9))
             {
                 var initials = "T";
                 if (!string.IsNullOrEmpty(teacher.FullName))
@@ -190,7 +190,8 @@
                                 <a href="@Url.Action("Details", "Teachers", new { id = teacher.Id })" class="text-decoration-none">
                                     @if (hasValidImage)
                                     {
-                                        <img src="@resolvedImgPath" alt="@teacher.FullName" class="rounded-circle shadow-sm flex-shrink-0 object-fit-cover" style="width: 52px; height: 52px;" />
+                                        <img src="@resolvedImgPath" alt="@teacher.FullName" class="rounded-circle shadow-sm flex-shrink-0 object-fit-cover" style="width: 52px; height: 52px;"
+                                             onerror="this.onerror=null;this.src='/images/default-avatar.png';" />
                                     }
                                     else
                                     {
@@ -269,6 +270,36 @@
                 </div>
             }
         </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-4 d-flex justify-content-center" aria-label="Teachers pagination">
+                <ul class="pagination pagination-sm m-0">
+                    <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-departmentFilter="@Model.DepartmentFilter">Previous</a>
+                    </li>
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index"
+                               asp-route-page="@i"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-departmentFilter="@Model.DepartmentFilter">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-departmentFilter="@Model.DepartmentFilter">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
     }
 </div>
 

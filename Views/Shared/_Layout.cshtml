@@ -12,15 +12,16 @@
     bool isHomePage = (currentController == "Home" && currentAction == "Index") || string.IsNullOrEmpty(currentController);
 
     bool isFixedSidebarPage = currentController == "Dashboard"
-                        || currentController == "Students"
-                        || currentController == "Teachers"
-                        || currentController == "Classes"
-                        || currentController == "Announcements"
-                        || currentController == "Account"
-                        || currentController == "Profile"
-                        || currentController == "Grades"
-                        || currentController == "Users"
-                        || (ViewData["HideTopNavbar"] as bool? == true);
+                            || currentController == "Students"
+                            || currentController == "Teachers"
+                            || currentController == "Classes"
+                            || currentController == "Subjects"
+                            || currentController == "Announcements"
+                            || currentController == "Account"
+                            || currentController == "Profile"
+                            || currentController == "Grades"
+                            || currentController == "Users"
+                            || (ViewData["HideTopNavbar"] as bool? == true);
 
     string userProfileTarget = currentUserId.HasValue
         ? Url.Action("Index", "Profile")
@@ -33,6 +34,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - SchoolMvc</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
 
     <!-- Bootstrap 5 CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
@@ -230,7 +234,8 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Subjects")"
+                               class="nav-link @(currentController == "Subjects" ? "active" : "")">
                                 <i class="fa-solid fa-book-open me-2"></i>
                                 Subjects
                             </a>
@@ -314,6 +319,13 @@
                             </a>
                         </li>
 
+<li class="nav-item">
+                            <a href="@Url.Action("Profile", "Account")"
+                               class="nav-link @(currentController == "Account" ? "active" : "")">
+                                <i class="fa-solid fa-gear me-2"></i>
+                                Settings
+                            </a>
+                        </li>
                         
 
                     </ul>
@@ -499,7 +511,8 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Subjects")"
+                               class="nav-link @(currentController == "Subjects" ? "active" : "")">
                                 <i class="fa-solid fa-book-open me-2"></i>
                                 Subjects
                             </a>
@@ -623,6 +636,23 @@
 
     <!-- JavaScript Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global save-button spinner: shows a spinner and disables the button while the form posts.
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || form.dataset.spinnerBound === 'true') return;
+            var btn = form.querySelector('.save-spinner-btn');
+            if (btn && typeof form.reportValidity === 'function' && !form.checkValidity()) return; // let validation show first
+            if (btn) {
+                form.dataset.spinnerBound = 'true';
+                var spinner = btn.querySelector('.spinner-border');
+                var label = btn.querySelector('.btn-label');
+                if (spinner) spinner.classList.remove('d-none');
+                if (label) label.textContent = 'Saving...';
+                btn.disabled = true;
+            }
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

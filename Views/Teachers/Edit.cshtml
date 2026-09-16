@@ -88,53 +88,8 @@
             </div>
         </div>
 
-        <!-- Assignments Section -->
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
-            <h6 class="fw-bold text-dark mb-1">Assignments</h6>
-            <p class="text-muted extra-small mb-3">Subjects and classes this teacher handles</p>
-
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <label class="form-label extra-small fw-semibold text-secondary">Primary Subject</label>
-                    <select asp-for="PrimarySubject" class="form-select rounded-3 py-2 text-dark extra-small">
-                        <option value="Mathematics">Mathematics</option>
-                        <option value="Physics">Physics</option>
-                        <option value="English Literature">English Literature</option>
-                        <option value="Biology">Biology</option>
-                        <option value="History">History</option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-md-6">
-                    <label class="form-label extra-small fw-semibold text-secondary">Secondary Subject</label>
-                    <select asp-for="SecondarySubject" class="form-select rounded-3 py-2 text-dark extra-small">
-                        <option value="">None</option>
-                        <option value="Statistics">Statistics</option>
-                        <option value="Chemistry">Chemistry</option>
-                        <option value="Creative Writing">Creative Writing</option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-md-6">
-                    <label class="form-label extra-small fw-semibold text-secondary">Class Assignment 1</label>
-                    <select asp-for="ClassAssignment1" class="form-select rounded-3 py-2 text-dark extra-small">
-                        <option value="Grade 10 - A">Grade 10 - A</option>
-                        <option value="Grade 11 - B">Grade 11 - B</option>
-                        <option value="Grade 9 - C">Grade 9 - C</option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-md-6">
-                    <label class="form-label extra-small fw-semibold text-secondary">Class Assignment 2</label>
-                    <select asp-for="ClassAssignment2" class="form-select rounded-3 py-2 text-dark extra-small">
-                        <option value="">None</option>
-                        <option value="Grade 10 - A">Grade 10 - A</option>
-                        <option value="Grade 11 - B">Grade 11 - B</option>
-                        <option value="Grade 9 - C">Grade 9 - C</option>
-                    </select>
-                </div>
-            </div>
-        </div>
+        <!-- Subject Assignment Section (multi-select partial) -->
+        <partial name="_TeacherSubjectAssignment" model="Model" />
 
         <!-- Additional Notes Section -->
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
@@ -147,8 +102,9 @@
             <a href="@Url.Action("Details", "Teachers", new { id = Model.Id })" class="btn btn-light rounded-3 px-4 py-2 text-secondary fw-semibold border extra-small">
                 Cancel
             </a>
-            <button type="submit" class="btn btn-primary rounded-3 px-4 py-2 fw-semibold extra-small" style="background-color: #1E3A8A; border-color: #1E3A8A;">
-                Save Changes
+            <button type="submit" class="btn btn-primary rounded-3 px-4 py-2 fw-semibold extra-small save-spinner-btn" style="background-color: #1E3A8A; border-color: #1E3A8A;">
+                <span class="spinner-border spinner-border-sm me-1 d-none" aria-hidden="true"></span>
+                <span class="btn-label">Save Changes</span>
             </button>
         </div>
     </form>
