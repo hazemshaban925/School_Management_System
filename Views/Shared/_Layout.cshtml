@@ -17,6 +17,7 @@
                         || currentController == "Classes"
                         || currentController == "Subjects"
                         || currentController == "Attendance"
+                        || currentController == "Timetable"
                         || currentController == "Announcements"
                         || currentController == "Account"
                         || currentController == "Profile"
@@ -252,7 +253,7 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Timetable")" class="nav-link @(currentController == "Timetable" ? "active" : "")">
                                 <i class="fa-solid fa-table me-2"></i>
                                 Timetable
                             </a>
@@ -378,7 +379,7 @@
                         <!-- On Home Page: Opens Sidebar Drawer -->
                         <button class="brand-toggle-btn me-4" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarDrawer" aria-controls="sidebarDrawer" title="Click to open navigation drawer">
                             <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
-                            <span class="fs-4 fw-bold text-white">SchoolMvc</span>
+                            <span class="fs-4 fw-bold text-white">School MS</span>
                         </button>
                     }
                     else
@@ -386,7 +387,7 @@
                         <!-- On Other Pages: Redirects to Home -->
                         <a href="@Url.Action("Index", "Home")" class="d-flex align-items-center text-decoration-none me-4" title="Go to Home Page">
                             <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
-                            <span class="fs-4 fw-bold text-white">SchoolMvc</span>
+                            <span class="fs-4 fw-bold text-white">School MS</span>
                         </a>
                     }
 
@@ -400,13 +401,13 @@
                                 <a class="nav-link text-white fw-medium px-3" href="@Url.Action("Index", "Home")">Home</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-white fw-medium px-3" href="#about">About</a>
+                                <a class="nav-link text-white fw-medium px-3" href="@(isHomePage ? "#features" : Url.Action("Index", "Home") + "#features")">Features</a>
+                            </li>
+                            <li class="nav-Item">
+                                <a class="nav-link text-white fw-medium px-3" href="@(isHomePage ? "#news" : Url.Action("Index", "Home") + "#news")">News</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-white fw-medium px-3" href="#features">Programs</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white fw-medium px-3" href="#contact">Contact</a>
+                                <a class="nav-link text-white fw-medium px-3" href="@(isHomePage ? "#contact" : Url.Action("Index", "Home") + "#contact")">Contact</a>
                             </li>
                         </ul>
 
@@ -538,7 +539,7 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Timetable")" class="nav-link @(currentController == "Timetable" ? "active" : "")">
                                 <i class="fa-solid fa-calendar-days me-2"></i>
                                 Timetable
                             </a>
@@ -661,3 +662,6 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+       
+

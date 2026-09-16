@@ -1,0 +1,131 @@
+﻿@model SchoolMvc.ViewModels.TimetableViewModel
+
+@{
+    ViewData["Title"] = "Timetable";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-4 py-3">
+    <!-- Top Header Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Timetable</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0 font-sm text-muted">
+                    <li class="breadcrumb-item"><a href="/Home" class="text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Timetable</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Filter Bar / Class Selector -->
+    <div class="card border-0 shadow-sm mb-4 rounded-4 p-3 bg-white">
+        <form method="get" asp-action="Index" class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">SELECT CLASS</label>
+                <select name="classId" class="form-select rounded-3 border-light bg-light" onchange="this.form.submit()">
+                    @foreach (var cls in Model.Classes)
+                    {
+                        if (cls.Id == Model.SelectedClassId)
+                        {
+                            <option value="@cls.Id" selected>@cls.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@cls.Id">@cls.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold text-secondary small">WEEK</label>
+                <input type="text" class="form-control rounded-3 border-light bg-light" value="Current Semester Schedule" readonly />
+            </div>
+        </form>
+    </div>
+
+    <!-- Weekly Schedule Grid Card -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+        <div class="mb-3">
+            <h5 class="fw-bold text-dark mb-1">Weekly Schedule</h5>
+            <p class="text-muted small mb-0">
+                @(Model.CurrentClass?.Name ?? "Select a class") • Room: @(Model.CurrentClass?.Room ?? "Main Building")
+            </p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center mb-0" style="border-color: #f1f3f5;">
+                <thead class="bg-light text-uppercase font-sm text-secondary">
+                    <tr>
+                        <th style="width: 130px; padding: 15px;">Period</th>
+                        @foreach (var day in Model.Days)
+                        {
+                            <th style="padding: 15px;">@day</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var slot in Model.TimeSlots)
+                    {
+                        <tr>
+                            <!-- Period Info Column -->
+                            <td class="bg-light text-start p-3" style="vertical-align: middle;">
+                                <div class="fw-bold text-dark">Period @slot.PeriodNumber</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">@slot.FormattedTime</div>
+                            </td>
+
+                            <!-- Days Columns -->
+                            @foreach (var day in Model.Days)
+                            {
+                                <td class="p-2" style="height: 100px; vertical-align: top; width: 17%;">
+                                    @{
+                                        Timetable? entry = null;
+                                        if (Model.WeeklySchedule.ContainsKey(day) && Model.WeeklySchedule[day].ContainsKey(slot.PeriodNumber))
+                                        {
+                                            entry = Model.WeeklySchedule[day][slot.PeriodNumber];
+                                        }
+                                    }
+                                    @if (entry != null)
+                                    {
+                                        <!-- Modern Card matching your design -->
+                                        <div class="p-2 rounded-3 text-start h-100 shadow-sm border-start border-4 border-primary bg-white transition-hover">
+                                            <div class="fw-bold text-dark text-truncate" style="font-size: 0.9rem;">
+                                                @entry.Subject?.Name
+                                            </div>
+                                            <div class="text-muted small mt-1" style="font-size: 0.75rem;">
+                                                <i class="bi bi-person me-1"></i> @(entry.Subject?.Teacher?.User?.FullName ?? "Staff")
+                                            </div>
+                                            <div class="text-muted mt-1" style="font-size: 0.7rem;">
+                                                <i class="bi bi-geo-alt me-1"></i> @(entry.RoomNumber ?? Model.CurrentClass?.Room ?? "Room 201")
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <!-- Empty / Break Slot -->
+                                        <div class="text-muted small fst-italic h-100 d-flex align-items-center justify-content-center bg-light rounded-3 text-black-50" style="min-height: 80px; font-size: 0.8rem;">
+                                            Free Period
+                                        </div>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .font-sm {
+        font-size: 0.85rem;
+    }
+
+    .transition-hover:hover {
+        transform: translateY(-2px);
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+    }
+</style>
