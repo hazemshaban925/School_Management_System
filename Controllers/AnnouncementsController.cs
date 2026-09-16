@@ -21,11 +21,10 @@ namespace School_Management_System.Controllers
         }
 
         // =========================
-        // LIST (Admin Management Panel)
+        // LIST
         // =========================
         public IActionResult Index(string searchTerm)
         {
-            // Optional: Block non-admins from viewing the management list
             if (!IsAdmin())
             {
                 return RedirectToAction("Index", "Home");
@@ -51,12 +50,36 @@ namespace School_Management_System.Controllers
         }
 
         // =========================
+        // DETAILS
+        // =========================
+        [HttpGet]
+        public IActionResult Details(int id)
+        {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            var announcement = _context.Announcements
+                .FirstOrDefault(a => a.Id == id);
+
+            if (announcement == null)
+                return NotFound();
+
+            return View(announcement);
+        }
+
+        // =========================
         // CREATE
         // =========================
         [HttpGet]
         public IActionResult Create()
         {
-            if (!IsAdmin()) return RedirectToAction("Index", "Home");
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             return View();
         }
 
@@ -64,7 +87,10 @@ namespace School_Management_System.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Announcement announcement)
         {
-            if (!IsAdmin()) return RedirectToAction("Index", "Home");
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
 
             if (!ModelState.IsValid)
                 return View(announcement);
@@ -78,8 +104,67 @@ namespace School_Management_System.Controllers
         }
 
         // =========================
-        // EDIT, DELETE, etc. (Apply similar IsAdmin checks)
+        // EDIT
         // =========================
-        // ...
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            var announcement = _context.Announcements
+                .FirstOrDefault(a => a.Id == id);
+
+            if (announcement == null)
+                return NotFound();
+
+            return View(announcement);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(int id, Announcement announcement)
+        {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (id != announcement.Id)
+                return NotFound();
+
+            if (!ModelState.IsValid)
+                return View(announcement);
+
+            _context.Announcements.Update(announcement);
+            _context.SaveChanges();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // =========================
+        // DELETE
+        // =========================
+        [HttpGet]
+        public IActionResult Delete(int id)
+        {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            var announcement = _context.Announcements
+                .FirstOrDefault(a => a.Id == id);
+
+            if (announcement == null)
+                return NotFound();
+
+            _context.Announcements.Remove(announcement);
+            _context.SaveChanges();
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
