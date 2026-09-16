@@ -12,16 +12,17 @@
     bool isHomePage = (currentController == "Home" && currentAction == "Index") || string.IsNullOrEmpty(currentController);
 
     bool isFixedSidebarPage = currentController == "Dashboard"
-                            || currentController == "Students"
-                            || currentController == "Teachers"
-                            || currentController == "Classes"
-                            || currentController == "Subjects"
-                            || currentController == "Announcements"
-                            || currentController == "Account"
-                            || currentController == "Profile"
-                            || currentController == "Grades"
-                            || currentController == "Users"
-                            || (ViewData["HideTopNavbar"] as bool? == true);
+                        || currentController == "Students"
+                        || currentController == "Teachers"
+                        || currentController == "Classes"
+                        || currentController == "Subjects"
+                        || currentController == "Attendance"
+                        || currentController == "Announcements"
+                        || currentController == "Account"
+                        || currentController == "Profile"
+                        || currentController == "Grades"
+                        || currentController == "Users"
+                        || (ViewData["HideTopNavbar"] as bool? == true);
 
     string userProfileTarget = currentUserId.HasValue
         ? Url.Action("Index", "Profile")
@@ -242,18 +243,19 @@
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Attendance")"
+                               class="nav-link @(currentController == "Attendance" ? "active" : "")">
                                 <i class="fa-solid fa-clipboard-check me-2"></i>
                                 Attendance
                             </a>
                         </li>
 
                         <li class="nav-item">
-    <a href="#" class="nav-link">
-        <i class="fa-solid fa-table me-2"></i>
-        Timetable
-    </a>
-</li>
+                            <a href="#" class="nav-link">
+                                <i class="fa-solid fa-table me-2"></i>
+                                Timetable
+                            </a>
+                        </li>
 
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "Grades")"
@@ -306,12 +308,13 @@
                                 <i class="fa-solid fa-users me-2"></i>
                                 Parents
                             </a>
-<li class="nav-item">
-    <a asp-controller="Users" asp-action="Index" class="nav-link">
-        <i class="fa-solid fa-user-cog me-2"></i>
-        Users
-    </a>
-</li>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Users" asp-action="Index" class="nav-link @(currentController == "Users" ? "active" : "")">
+                                <i class="fa-solid fa-user-cog me-2"></i>
+                                Users
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a href="@userProfileTarget" class="nav-link @(currentController == "Profile" ? "active" : "")">
                                 <i class="fa-solid fa-user me-2"></i>
@@ -319,14 +322,13 @@
                             </a>
                         </li>
 
-<li class="nav-item">
+                        <li class="nav-item">
                             <a href="@Url.Action("Profile", "Account")"
                                class="nav-link @(currentController == "Account" ? "active" : "")">
                                 <i class="fa-solid fa-gear me-2"></i>
                                 Settings
                             </a>
                         </li>
-                        
 
                     </ul>
 
@@ -519,7 +521,8 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Attendance")"
+                               class="nav-link @(currentController == "Attendance" ? "active" : "")">
                                 <i class="fa-solid fa-clipboard-check me-2"></i>
                                 Attendance
                             </a>
@@ -583,7 +586,7 @@
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a asp-controller="Users" asp-action="Index" class="nav-link @(currentController == "Users" ? "active" : "")">
                                 <i class="fa-solid fa-user-cog me-2"></i>
                                 Users
                             </a>
