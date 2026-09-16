@@ -139,19 +139,10 @@ namespace School_Management_System.Controllers
             _context.SaveChanges(); // Saves User first to obtain user.Id
 
             // CREATE LINKED ENTITIES
-            if (roleId == 3) // Student
-            {
-                var student = new Student
-                {
-                    UserId = user.Id,
-                    StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
-                    DateOfBirth = DateTime.Today.AddYears(-15),
-                    ClassId = null // Starts unassigned so the admin can link them later
-                };
-                _context.Students.Add(student);
-                _context.SaveChanges();
-            }
-            else if (roleId == 4) // Parent
+            // Removed the automatic Student creation block so 
+            // that admins must explicitly add them via the Students/Create workflow.
+
+            if (roleId == 4) // Parent
             {
                 var parent = new Parent
                 {

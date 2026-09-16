@@ -59,15 +59,13 @@ namespace School_Management_System.ViewModels
         [EmailAddress(ErrorMessage = "Invalid email format.")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Password is required.")]
-        [MinLength(6, ErrorMessage = "Password must be at least 6 characters.")]
+        // Password is now optional here so pre-registered students won't throw validation errors
         [DataType(DataType.Password)]
-        public string Password { get; set; } = string.Empty;
+        public string? Password { get; set; }
 
         [Phone(ErrorMessage = "Invalid phone number format.")]
         public string Phone { get; set; } = string.Empty;
 
-        // Admin creation still requires assigning a class per your project requirements
         [Required(ErrorMessage = "Class selection is required.")]
         [Display(Name = "Class")]
         public int ClassId { get; set; }
