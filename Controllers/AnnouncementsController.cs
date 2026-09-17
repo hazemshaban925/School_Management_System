@@ -13,29 +13,41 @@ namespace School_Management_System.Controllers
             _context = context;
         }
 
+        // Helper method to check if current session user is Admin
+        private bool IsAdmin()
+        {
+            var role = HttpContext.Session.GetString("UserRole");
+            return role != null && role.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+        }
+
         // =========================
         // LIST
         // =========================
         public IActionResult Index(string searchTerm)
-{
-    var announcements = _context.Announcements.AsQueryable();
+        {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
 
-    if (!string.IsNullOrWhiteSpace(searchTerm))
-    {
-        announcements = announcements.Where(a =>
-            a.Title.Contains(searchTerm) ||
-            a.Content.Contains(searchTerm) ||
-            a.Category.Contains(searchTerm));
-    }
+            var announcements = _context.Announcements.AsQueryable();
 
-    var result = announcements
-        .OrderByDescending(a => a.CreatedAt)
-        .ToList();
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                announcements = announcements.Where(a =>
+                    a.Title.Contains(searchTerm) ||
+                    a.Content.Contains(searchTerm) ||
+                    a.Category.Contains(searchTerm));
+            }
 
-    ViewBag.SearchTerm = searchTerm;
+            var result = announcements
+                .OrderByDescending(a => a.CreatedAt)
+                .ToList();
 
-    return View(result);
-}
+            ViewBag.SearchTerm = searchTerm;
+
+            return View(result);
+        }
 
         // =========================
         // DETAILS
@@ -43,6 +55,11 @@ namespace School_Management_System.Controllers
         [HttpGet]
         public IActionResult Details(int id)
         {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             var announcement = _context.Announcements
                 .FirstOrDefault(a => a.Id == id);
 
@@ -58,6 +75,11 @@ namespace School_Management_System.Controllers
         [HttpGet]
         public IActionResult Create()
         {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             return View();
         }
 
@@ -65,6 +87,11 @@ namespace School_Management_System.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Announcement announcement)
         {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
                 return View(announcement);
 
@@ -82,6 +109,11 @@ namespace School_Management_System.Controllers
         [HttpGet]
         public IActionResult Edit(int id)
         {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             var announcement = _context.Announcements
                 .FirstOrDefault(a => a.Id == id);
 
@@ -95,6 +127,11 @@ namespace School_Management_System.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Edit(int id, Announcement announcement)
         {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (id != announcement.Id)
                 return NotFound();
 
@@ -113,6 +150,11 @@ namespace School_Management_System.Controllers
         [HttpGet]
         public IActionResult Delete(int id)
         {
+            if (!IsAdmin())
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             var announcement = _context.Announcements
                 .FirstOrDefault(a => a.Id == id);
 

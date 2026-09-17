@@ -12,17 +12,20 @@
     bool isHomePage = (currentController == "Home" && currentAction == "Index") || string.IsNullOrEmpty(currentController);
 
     bool isFixedSidebarPage = currentController == "Dashboard"
-                            || currentController == "Students"
-                            || currentController == "Teachers"
-                            || currentController == "Classes"
-                            || currentController == "Subjects"
-                            || currentController == "Announcements"
-                            || currentController == "ParentPortal"
-                            || currentController == "Account"
-                            || currentController == "Profile"
-                            || currentController == "Grades"
-                            || currentController == "Users"
-                            || (ViewData["HideTopNavbar"] as bool? == true);
+|| currentController == "Students"
+|| currentController == "Teachers"
+|| currentController == "Classes"
+|| currentController == "Subjects"
+|| currentController == "Attendance"
+|| currentController == "Timetable"
+|| currentController == "Announcements"
+|| currentController == "ParentPortal"
+|| currentController == "Account"
+|| currentController == "Profile"
+|| currentController == "Grades"
+|| currentController == "Users"
+|| currentController == "AiTools"
+|| (ViewData["HideTopNavbar"] as bool? == true);
 
     string userProfileTarget = currentUserId.HasValue
         ? Url.Action("Index", "Profile")
@@ -294,18 +297,19 @@ else
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Attendance")"
+                               class="nav-link @(currentController == "Attendance" ? "active" : "")">
                                 <i class="fa-solid fa-clipboard-check me-2"></i>
                                 Attendance
                             </a>
                         </li>
 
                         <li class="nav-item">
-    <a href="#" class="nav-link">
-        <i class="fa-solid fa-table me-2"></i>
-        Timetable
-    </a>
-</li>
+                            <a href="@Url.Action("Index", "Timetable")" class="nav-link @(currentController == "Timetable" ? "active" : "")">
+                                <i class="fa-solid fa-table me-2"></i>
+                                Timetable
+                            </a>
+                        </li>
 
                         <li class="nav-item">
                             <a href="@Url.Action("Index", "Grades")"
@@ -339,7 +343,7 @@ else
 
                     <ul class="nav nav-pills flex-column sidebar-nav mb-4">
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("AnnouncementDrafter", "AiTools")" class="nav-link @(currentController == "AiTools" ? "active" : "")">
                                 <i class="fa-solid fa-robot me-2"></i>
                                 AI Assistant
                             </a>
@@ -353,11 +357,10 @@ else
 
                     <ul class="nav nav-pills flex-column sidebar-nav">
 
-                        
-
-                    
 <li class="nav-item">
-    <a asp-controller="Users" asp-action="Index" class="nav-link">
+    <a asp-controller="Users"
+       asp-action="Index"
+       class="nav-link @(currentController == "Users" ? "active" : "")">
         <i class="fa-solid fa-user-cog me-2"></i>
         Users
     </a>
@@ -370,10 +373,8 @@ else
                         </li>
 
 
-                        
-
                     </ul>
-                  }
+                }
                 </div>
 
                 <div class="border-top border-secondary border-opacity-25 p-3">
@@ -419,7 +420,7 @@ else
                         <!-- On Home Page: Opens Sidebar Drawer -->
                         <button class="brand-toggle-btn me-4" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarDrawer" aria-controls="sidebarDrawer" title="Click to open navigation drawer">
                             <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
-                            <span class="fs-4 fw-bold text-white">SchoolMvc</span>
+                            <span class="fs-4 fw-bold text-white">School MS</span>
                         </button>
                     }
                     else
@@ -427,7 +428,7 @@ else
                         <!-- On Other Pages: Redirects to Home -->
                         <a href="@Url.Action("Index", "Home")" class="d-flex align-items-center text-decoration-none me-4" title="Go to Home Page">
                             <i class="fa-solid fa-graduation-cap fa-2x text-white me-2"></i>
-                            <span class="fs-4 fw-bold text-white">SchoolMvc</span>
+                            <span class="fs-4 fw-bold text-white">School MS</span>
                         </a>
                     }
 
@@ -441,13 +442,13 @@ else
                                 <a class="nav-link text-white fw-medium px-3" href="@Url.Action("Index", "Home")">Home</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-white fw-medium px-3" href="#about">About</a>
+                                <a class="nav-link text-white fw-medium px-3" href="@(isHomePage ? "#features" : Url.Action("Index", "Home") + "#features")">Features</a>
+                            </li>
+                            <li class="nav-Item">
+                                <a class="nav-link text-white fw-medium px-3" href="@(isHomePage ? "#news" : Url.Action("Index", "Home") + "#news")">News</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-white fw-medium px-3" href="#features">Programs</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-white fw-medium px-3" href="#contact">Contact</a>
+                                <a class="nav-link text-white fw-medium px-3" href="@(isHomePage ? "#contact" : Url.Action("Index", "Home") + "#contact")">Contact</a>
                             </li>
                         </ul>
 
@@ -563,7 +564,8 @@ else
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Attendance")"
+                               class="nav-link @(currentController == "Attendance" ? "active" : "")">
                                 <i class="fa-solid fa-clipboard-check me-2"></i>
                                 Attendance
                             </a>
@@ -578,7 +580,7 @@ else
                         </li>
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("Index", "Timetable")" class="nav-link @(currentController == "Timetable" ? "active" : "")">
                                 <i class="fa-solid fa-calendar-days me-2"></i>
                                 Timetable
                             </a>
@@ -607,7 +609,7 @@ else
 
                     <ul class="nav nav-pills sidebar-nav flex-column mb-4">
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a href="@Url.Action("AnnouncementDrafter", "AiTools")" class="nav-link @(currentController == "AiTools" ? "active" : "")">
                                 <i class="fa-solid fa-robot me-2"></i>
                                 AI Assistant
                             </a>
@@ -622,7 +624,7 @@ else
 
 
                         <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
+                            <a asp-controller="Users" asp-action="Index" class="nav-link @(currentController == "Users" ? "active" : "")">
                                 <i class="fa-solid fa-user-cog me-2"></i>
                                 Users
                             </a>
@@ -670,28 +672,32 @@ else
                 @RenderBody()
             </main>
 
+
         </div> <!-- public layout wrapper -->
     }
 
     <!-- JavaScript Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Global save-button spinner: shows a spinner and disables the button while the form posts.
-        document.addEventListener('submit', function (e) {
-            var form = e.target;
-            if (!form || form.dataset.spinnerBound === 'true') return;
-            var btn = form.querySelector('.save-spinner-btn');
-            if (btn && typeof form.reportValidity === 'function' && !form.checkValidity()) return; // let validation show first
-            if (btn) {
-                form.dataset.spinnerBound = 'true';
-                var spinner = btn.querySelector('.spinner-border');
-                var label = btn.querySelector('.btn-label');
-                if (spinner) spinner.classList.remove('d-none');
-                if (label) label.textContent = 'Saving...';
-                btn.disabled = true;
-            }
-        });
+            // Global save-button spinner: shows a spinner and disables the button while the form posts.
+            document.addEventListener('submit', function(e) {
+                var form = e.target;
+                if (!form || form.dataset.spinnerBound === 'true') return;
+                var btn = form.querySelector('.save-spinner-btn');
+                if (btn && typeof form.reportValidity === 'function' && !form.checkValidity()) return; // let validation show first
+                if (btn) {
+                    form.dataset.spinnerBound = 'true';
+                    var spinner = btn.querySelector('.spinner-border');
+                    var label = btn.querySelector('.btn-label');
+                    if (spinner) spinner.classList.remove('d-none');
+                    if (label) label.textContent = 'Saving...';
+                    btn.disabled = true;
+                }
+            });
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+       
+

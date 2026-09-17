@@ -121,30 +121,9 @@
                     </table>
                 </div>
             </div>
-
-            <!-- Behavioral / Teacher Notes -->
-            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-                <h6 class="fw-bold mb-3"><i class="bi bi-chat-left-text text-primary me-2"></i>Teacher & Behavioral Notes</h6>
-                @if (Model.Notes.Any())
-                {
-                    <div class="list-group list-group-flush">
-                        @foreach (var note in Model.Notes)
-                        {
-                            <div class="list-group-item px-0 py-3 border-bottom">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <strong class="small">@note.AuthorName</strong>
-                                    <small class="text-muted">@note.CreatedAt.ToString("MMM dd, yyyy")</small>
-                                </div>
-                                <p class="text-muted mb-0 small">@note.NoteText</p>
-                            </div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <p class="text-muted small mb-0 py-3">No behavioral notes logged for this student.</p>
-                }
-            </div>
         </div>
     </div>
 </div>
+
+
+

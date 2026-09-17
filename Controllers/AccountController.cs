@@ -152,36 +152,37 @@ return RedirectToAction("Index", "Dashboard");
             _context.Users.Add(user);
             _context.SaveChanges();
 
-            if (roleId == 3)
-            {
-                var student = new Student
-                {
-                    UserId = user.Id,
-                    StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
-                    DateOfBirth = DateTime.Today.AddYears(-15),
-                    ClassId = null
-                };
+// CREATE LINKED ENTITIES
 
-                _context.Students.Add(student);
-                _context.SaveChanges();
-            }
-            else if (roleId == 4)
-            {
-                var parent = new Parent
-                {
-                    UserId = user.Id
-                };
+if (roleId == 3) // Student
+{
+    var student = new Student
+    {
+        UserId = user.Id,
+        StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
+        DateOfBirth = DateTime.Today.AddYears(-15),
+        ClassId = null
+    };
 
-                _context.Parents.Add(parent);
-                _context.SaveChanges();
-            }
+    _context.Students.Add(student);
+    _context.SaveChanges();
+}
+else if (roleId == 4) // Parent
+{
+    var parent = new Parent
+    {
+        UserId = user.Id
+    };
 
-            TempData["SuccessMessage"] =
-                "Account created successfully. Please login.";
+    _context.Parents.Add(parent);
+    _context.SaveChanges();
+}
 
-            return RedirectToAction("Login");
+TempData["SuccessMessage"] =
+    "Account created successfully. Please login.";
+
+return RedirectToAction("Login");
         }
-
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();

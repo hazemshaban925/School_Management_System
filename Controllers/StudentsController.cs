@@ -86,8 +86,7 @@ namespace School_Management_System.Controllers
               .ToListAsync();
 
             var studentItems = studentsFromDb.Select(s => {
-                // Sum Midterm + Final per subject to get true score out of 100, then compute GPA on 4.0 scale
-                double calculatedGpa = 0.0;
+                double calculatedGpa = 0.0;
                 if (s.Grades != null && s.Grades.Any())
                 {
                     var subjectTotals = s.Grades.GroupBy(g => g.SubjectId).Select(g => g.Sum(x => (double)x.Score)).ToList();
@@ -167,8 +166,8 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // GET: Students/Details/5
-        public async Task<IActionResult> Details(int? id)
+        // GET: Students/Details/5
+        public async Task<IActionResult> Details(int? id)
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
@@ -197,21 +196,20 @@ namespace School_Management_System.Controllers
               ? Math.Round((double)daysPresent / totalDays * 100.0, 1)
               : 100.0;
 
-            // Sum Midterm + Final properly per subject for details view
-            var gradeItems = student.Grades
-        .GroupBy(g => g.SubjectId)
-        .Select(group => {
-            double totalScore = group.Sum(g => (double)g.Score);
-            string subName = group.First().Subject?.Name ?? "General Subject";
-            return new SubjectGradeItem
-            {
-                SubjectName = subName,
-                ExamName = "Combined (Mid 40 + Final 60)",
-                ExamScore = Math.Round(totalScore, 1),
-                MaxScore = 100,
-                GradeLetter = totalScore >= 90 ? "A+" : totalScore >= 80 ? "B" : totalScore >= 70 ? "C" : totalScore >= 60 ? "D" : "F"
-            };
-        }).ToList();
+            var gradeItems = student.Grades
+                .GroupBy(g => g.SubjectId)
+                .Select(group => {
+                    double totalScore = group.Sum(g => (double)g.Score);
+                    string subName = group.First().Subject?.Name ?? "General Subject";
+                    return new SubjectGradeItem
+                    {
+                        SubjectName = subName,
+                        ExamName = "Combined (Mid 40 + Final 60)",
+                        ExamScore = Math.Round(totalScore, 1),
+                        MaxScore = 100,
+                        GradeLetter = totalScore >= 90 ? "A+" : totalScore >= 80 ? "B" : totalScore >= 70 ? "C" : totalScore >= 60 ? "D" : "F"
+                    };
+                }).ToList();
 
             double avgGpa = gradeItems.Any()
               ? Math.Round(gradeItems.Average(g => g.ExamScore) / 25.0, 2)
@@ -244,8 +242,8 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // GET: Students/Create
-        public async Task<IActionResult> Create()
+        // GET: Students/Create
+        public async Task<IActionResult> Create()
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
@@ -263,42 +261,105 @@ namespace School_Management_System.Controllers
 
             return View(viewModel);
         }
+        // AJAX: Students/CheckEmail
+        [HttpGet]
+        public async Task<IActionResult> CheckEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return Json(new { exists = false, validStudentCandidate = false, message = "Please enter an email address." });
 
-        // POST: Students/Create
-        [HttpPost]
+            string trimmed = email.Trim().ToLower();
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == trimmed);
+
+            if (user == null)
+            {
+                return Json(new
+                {
+                    exists = false,
+                    validStudentCandidate = false,
+                    message = "This email is not registered in the system database."
+                });
+            }
+
+            // RESTRICTION CHECK: Non-student role detected
+            if (user.RoleId != 3)
+            {
+                string roleName = user.RoleId == 4 ? "Parent" : user.RoleId == 2 ? "Teacher" : user.RoleId == 1 ? "Admin" : "Non-student";
+                return Json(new
+                {
+                    exists = true,
+                    validStudentCandidate = false,
+                    isWrongRole = true, // Flag for the frontend warning banner
+                    message = $"Action blocked: This account belongs to a '{roleName}'. Only users registered with a Student role can be added here."
+                });
+            }
+
+            // Check if already registered as a student
+            bool isAlreadyStudent = await _context.Students.AnyAsync(s => s.UserId == user.Id);
+            if (isAlreadyStudent)
+            {
+                return Json(new
+                {
+                    exists = true,
+                    validStudentCandidate = false,
+                    message = "This student is already registered in the students list!"
+                });
+            }
+
+            return Json(new
+            {
+                exists = true,
+                validStudentCandidate = true,
+                fullName = user.FullName,
+                phone = user.Phone,
+                message = "Valid student account found and eligible to be added!"
+            });
+        }
+
+        // POST: Students/Create
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateStudentViewModel model)
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
 
-            if (ModelState.IsValid)
+            string trimmedEmail = model.Email?.Trim().ToLower() ?? string.Empty;
+
+            var existingUser = await _context.Users
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == trimmedEmail);
+
+            if (existingUser == null)
             {
-                var passwordHasher = new PasswordHasher<User>();
-
-                var user = new User
+                ModelState.AddModelError("Email", "This email is not registered in the system.");
+            }
+            else if (existingUser.RoleId != 3) // Enforce Student Role ID check on POST
+            {
+                ModelState.AddModelError("Email", "Only users with a Student role can be added to the students list.");
+            }
+            else
+            {
+                bool isAlreadyStudent = await _context.Students.AnyAsync(s => s.UserId == existingUser.Id);
+                if (isAlreadyStudent)
                 {
-                    FullName = model.FullName.Trim(),
-                    Email = model.Email.Trim(),
-                    Phone = model.Phone?.Trim() ?? string.Empty,
-                    RoleId = 3,
-                    CreatedAt = DateTime.Now,
-                    IsActive = true
-                };
-                user.PasswordHash = passwordHasher.HashPassword(user, model.Password);
+                    ModelState.AddModelError("Email", "This student is already registered in the students list!");
+                }
+            }
 
-                _context.Users.Add(user);
-                await _context.SaveChangesAsync();
-
+            if (ModelState.IsValid && existingUser != null)
+            {
+                int userId = existingUser.Id;
                 int? parentId = null;
 
+                // Optional Guardian creation if provided
                 if (!string.IsNullOrWhiteSpace(model.GuardianName))
                 {
+                    var passwordHasher = new PasswordHasher<User>();
                     var parentUser = new User
                     {
                         FullName = model.GuardianName.Trim(),
                         Phone = model.GuardianPhone?.Trim() ?? string.Empty,
-                        RoleId = 4,
+                        RoleId = 4, // Parent Role
                         Email = $"guardian_{Guid.NewGuid().ToString().Substring(0, 6)}@school.com",
                         CreatedAt = DateTime.Now,
                         IsActive = true
@@ -308,10 +369,7 @@ namespace School_Management_System.Controllers
                     _context.Users.Add(parentUser);
                     await _context.SaveChangesAsync();
 
-                    var parent = new Parent
-                    {
-                        UserId = parentUser.Id
-                    };
+                    var parent = new Parent { UserId = parentUser.Id };
                     _context.Parents.Add(parent);
                     await _context.SaveChangesAsync();
 
@@ -320,17 +378,17 @@ namespace School_Management_System.Controllers
 
                 var student = new Student
                 {
-                    UserId = user.Id,
+                    UserId = userId,
                     ClassId = model.ClassId,
                     DateOfBirth = model.DateOfBirth,
-                    StudentCode = $"STU-{DateTime.Now.Year}-{user.Id:D3}",
+                    StudentCode = $"STU-{DateTime.Now.Year}-{userId:D3}",
                     ParentId = parentId
                 };
 
                 _context.Students.Add(student);
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = "Student registered successfully!";
+                TempData["SuccessMessage"] = "Student added successfully!";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -342,8 +400,8 @@ namespace School_Management_System.Controllers
             return View(model);
         }
 
-        // GET: Students/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        // GET: Students/Edit/5
+        public async Task<IActionResult> Edit(int? id)
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Account");
@@ -383,8 +441,8 @@ namespace School_Management_System.Controllers
             return View(viewModel);
         }
 
-        // POST: Students/Edit/5
-        [HttpPost]
+        // POST: Students/Edit/5
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, EditStudentViewModel model)
         {

@@ -8,7 +8,7 @@
     <!-- Header Section -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Add New Student</h3>
+            <h3 class="fw-bold mb-1">Add Existing User as Student</h3>
             <small class="text-muted">Home / Students / Create</small>
         </div>
         <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center gap-1">
@@ -16,35 +16,46 @@
         </a>
     </div>
 
+    <!-- Dynamic Yellow Notice Banner (Hidden by default, shows on invalid role search/attempt) -->
+    <div id="DynamicWarningBanner" class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center mb-4 py-3 px-4 d-none" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-4 text-warning me-3"></i>
+        <div id="DynamicWarningText">
+            <!-- Populated via JavaScript -->
+        </div>
+    </div>
+
     <div class="row justify-content-center">
         <div class="col-md-8">
             <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
-                <form asp-action="Create" method="post">
+                <form asp-action="Create" method="post" id="CreateStudentForm">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label fw-semibold">Full Name</label>
-                        <input asp-for="FullName" class="form-control rounded-3" placeholder="e.g. John Doe" />
-                        <span asp-validation-for="FullName" class="text-danger small"></span>
-                    </div>
+                    <!-- Hidden flag to track if search email was clicked and verified -->
+                    <input type="hidden" id="IsEmailVerified" value="false" />
 
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6">
+                        <div class="col-md-7">
                             <label asp-for="Email" class="form-label fw-semibold">Email Address</label>
-                            <input asp-for="Email" type="email" class="form-control rounded-3" placeholder="student@school.com" />
+                            <div class="input-group">
+                                <input asp-for="Email" id="EmailInput" type="email" class="form-control rounded-start-3" placeholder="user@school.com" />
+                                <button type="button" id="SearchEmailBtn" class="btn btn-primary rounded-end-3 px-3">
+                                    <i class="bi bi-search me-1"></i> Search Email
+                                </button>
+                            </div>
                             <span asp-validation-for="Email" class="text-danger small"></span>
+                            <div id="EmailSearchFeedback" class="form-text small mt-1"></div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <label asp-for="Phone" class="form-label fw-semibold">Phone Number</label>
-                            <input asp-for="Phone" class="form-control rounded-3" placeholder="+1 (555) 123-5555" />
+                            <input asp-for="Phone" id="PhoneInput" class="form-control rounded-3" readonly placeholder="Auto-filled from user" />
                             <span asp-validation-for="Phone" class="text-danger small"></span>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Password" class="form-label fw-semibold">Password</label>
-                        <input asp-for="Password" type="password" class="form-control rounded-3" placeholder="Temporary password" />
-                        <span asp-validation-for="Password" class="text-danger small"></span>
+                        <label asp-for="FullName" class="form-label fw-semibold">Full Name</label>
+                        <input asp-for="FullName" id="FullNameInput" class="form-control rounded-3" readonly placeholder="Auto-filled from user" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
                     </div>
 
                     <div class="row g-3 mb-4">
@@ -81,7 +92,7 @@
 
                     <div class="d-flex justify-content-between align-items-center border-top pt-3">
                         <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
-                        <button type="submit" class="btn btn-primary rounded-3 px-4">
+                        <button type="submit" id="SubmitBtn" class="btn btn-primary rounded-3 px-4">
                             <i class="bi bi-plus-lg me-1"></i> Save Student
                         </button>
                     </div>
@@ -95,4 +106,76 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        const emailInput = document.getElementById('EmailInput');
+        const feedback = document.getElementById('EmailSearchFeedback');
+        const fullNameInput = document.getElementById('FullNameInput');
+        const phoneInput = document.getElementById('PhoneInput');
+        const isEmailVerifiedInput = document.getElementById('IsEmailVerified');
+        const createForm = document.getElementById('CreateStudentForm');
+        const warningBanner = document.getElementById('DynamicWarningBanner');
+        const warningText = document.getElementById('DynamicWarningText');
+
+        emailInput.addEventListener('input', function() {
+            isEmailVerifiedInput.value = "false";
+            warningBanner.classList.add('d-none'); // Hide banner when typing new input
+            feedback.className = "form-text text-warning small mt-1";
+            feedback.textContent = "Email modified. Please click 'Search Email' to re-verify.";
+            fullNameInput.value = "";
+            phoneInput.value = "";
+        });
+
+        document.getElementById('SearchEmailBtn').addEventListener('click', function() {
+            const email = emailInput.value.trim();
+
+            if (!email) {
+                feedback.className = "form-text text-danger small mt-1";
+                feedback.textContent = "Please enter an email address to search.";
+                isEmailVerifiedInput.value = "false";
+                return;
+            }
+
+            fetch(`/Students/CheckEmail?email=${encodeURIComponent(email)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.exists && data.validStudentCandidate) {
+                        warningBanner.classList.add('d-none'); // Hide warning if valid
+                        feedback.className = "form-text text-success fw-bold small mt-1";
+                        feedback.textContent = data.message;
+                        if (data.fullName) fullNameInput.value = data.fullName;
+                        if (data.phone) phoneInput.value = data.phone;
+                        isEmailVerifiedInput.value = "true";
+                    } else {
+                        feedback.className = "form-text text-danger fw-bold small mt-1";
+                        feedback.textContent = data.message;
+                        fullNameInput.value = "";
+                        phoneInput.value = "";
+                        isEmailVerifiedInput.value = "false";
+
+                        // Trigger yellow notice banner if blocked due to wrong role
+                        if (data.isWrongRole) {
+                            warningText.innerHTML = `<strong>Addition Blocked:</strong> ${data.message}`;
+                            warningBanner.classList.remove('d-none');
+                        } else {
+                            warningBanner.classList.add('d-none');
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('Error checking email:', err);
+                    feedback.className = "form-text text-danger small mt-1";
+                    feedback.textContent = "An error occurred while checking the email.";
+                    isEmailVerifiedInput.value = "false";
+                });
+        });
+
+        createForm.addEventListener('submit', function(e) {
+            if (isEmailVerifiedInput.value !== "true") {
+                e.preventDefault();
+                warningText.innerHTML = `<strong>Addition Blocked:</strong> You must search and verify an eligible student account email before saving. Non-student accounts cannot be added.`;
+                warningBanner.classList.remove('d-none');
+                emailInput.focus();
+            }
+        });
+    </script>
 }
