@@ -224,6 +224,9 @@ namespace School_Management_System.Migrations
                     b.Property<bool>("IsPresent")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("StudentId")
                         .HasColumnType("int");
 

@@ -1,0 +1,137 @@
+@model IEnumerable<School_Management_System.Models.Announcement>
+
+@{
+    ViewData["Title"] = "Announcements";
+}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Announcements</h2>
+            <p class="text-muted mb-0">
+                Parent Portal / Announcements
+            </p>
+        </div>
+
+        <span class="badge bg-primary fs-6">
+            @Model.Count() Announcements
+        </span>
+
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-4">
+
+        <div class="col-12">
+
+            <form asp-controller="ParentPortal"
+                  asp-action="Announcements"
+                  method="get">
+
+                <div class="row g-2">
+
+                    <div class="col-md-4">
+
+                        <div class="position-relative">
+
+                            <i class="fa-solid fa-magnifying-glass position-absolute"
+                               style="left:15px;top:14px;color:#94a3b8;"></i>
+
+                            <input type="text"
+                                   name="searchTerm"
+                                   value="@ViewBag.SearchTerm"
+                                   class="form-control rounded-4 ps-5 py-2"
+                                   placeholder="Search announcements..." />
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-auto">
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-4 px-4 h-100">
+                            <i class="fa-solid fa-magnifying-glass me-2"></i>
+                            Search
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Announcements -->
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info border-0 shadow-sm">
+            <i class="fa-solid fa-circle-info me-2"></i>
+            No announcements available.
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model)
+        {
+            <div class="card shadow-sm border-0 mb-3">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+                            @item.Title
+                        </h5>
+
+                        @{
+                            var badgeClass = item.Category switch
+                            {
+                                "Academic" => "bg-primary",
+                                "Event" => "bg-success",
+                                "Urgent" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                        }
+
+                        <span class="badge @badgeClass">
+                            @item.Category
+                        </span>
+
+                    </div>
+
+                    <p class="text-muted mb-3">
+                        @item.Content
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <small class="text-secondary">
+                            <i class="fa-regular fa-calendar me-1"></i>
+                            @item.CreatedAt.ToString("dd MMM yyyy hh:mm tt")
+                        </small>
+
+                        <a asp-controller="ParentPortal"
+                           asp-action="AnnouncementDetails"
+                           asp-route-id="@item.Id"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="fa-solid fa-eye me-1"></i>
+                            View Details
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+    }
+
+</div>

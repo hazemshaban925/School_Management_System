@@ -16,13 +16,15 @@
             </p>
         </div>
 
+@if (Context.Session.GetString("UserRole") == "Admin")
+{
         <a asp-controller="Announcements"
    asp-action="Create"
    class="btn btn-primary">
     <i class="fa-solid fa-plus me-2"></i>
     New Announcement
 </a>
-
+}
     </div>
 
     <!-- Search -->
@@ -31,6 +33,7 @@
     <div class="col-12">
 
         <form asp-action="Index" method="get">
+        
 
             <div class="row g-2">
 
@@ -124,11 +127,14 @@
                             </div>
 
                             <div>
+      @if (Context.Session.GetString("UserRole") == "Admin")
+      {                      
 <a asp-action="Details"
    asp-route-id="@item.Id"
    class="text-info me-3">
     <i class="fa-solid fa-eye"></i>
 </a>
+
 
 <a asp-action="Edit"
    asp-route-id="@item.Id"
@@ -141,6 +147,7 @@
    class="text-danger">
     <i class="fa-solid fa-trash"></i>
 </a>
+}
                             </div>
 
                         </div>

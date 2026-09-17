@@ -31,12 +31,13 @@ namespace School_Management_System.Controllers
             string userRole = HttpContext.Session.GetString("UserRole") ?? "Student";
 
             return userRole.ToLower() switch
-            {
-                "student" or "parent" => RedirectToAction("Student"),
-                "teacher" => RedirectToAction("Teacher"),
-                "admin" or "administrator" => RedirectToAction("Admin"),
-                _ => RedirectToAction("Login", "Account")
-            };
+{
+    "student" => RedirectToAction("Student"),
+    "parent" => RedirectToAction("Index", "ParentPortal"),
+    "teacher" => RedirectToAction("Teacher"),
+    "admin" or "administrator" => RedirectToAction("Admin"),
+    _ => RedirectToAction("Login", "Account")
+};
         }
 
         public IActionResult Admin()

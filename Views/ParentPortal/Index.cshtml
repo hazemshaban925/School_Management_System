@@ -1,0 +1,468 @@
+@{
+    ViewData["Title"] = "Parent Portal";
+}
+
+<style>
+    .parent-dashboard {
+        --primary: #2447b8;
+        --primary-dark: #18367f;
+        --text: #1f2937;
+        --muted: #94a3b8;
+        --line: #edf1f7;
+        --page: #f8fafc;
+        color: var(--text);
+        background: var(--page);
+        min-height: 100%;
+        padding: 24px;
+    }
+
+    .dashboard-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 26px;
+    }
+
+    .dashboard-title h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0;
+        font-weight: 750;
+        letter-spacing: -.02em;
+    }
+
+    .dashboard-title p {
+        color: var(--muted);
+        margin: 5px 0 0;
+        font-size: 13px;
+    }
+
+    .student-banner {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 145px;
+        padding: 24px;
+        border-radius: 17px;
+        color: white;
+        background: linear-gradient(110deg, #244fc3 0%, #19367f 100%);
+        box-shadow: 0 12px 24px rgba(36, 71, 184, .15);
+        margin-bottom: 26px;
+    }
+
+    .student-banner::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        right: -90px;
+        top: -170px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.08);
+        box-shadow: 0 0 0 28px rgba(255,255,255,.025), 0 0 0 56px rgba(255,255,255,.02);
+    }
+
+    .student-avatar {
+        position: relative;
+        z-index: 1;
+        width: 88px;
+        height: 88px;
+        flex: 0 0 88px;
+        display: grid;
+        place-items: center;
+        border: 4px solid rgba(255,255,255,.38);
+        border-radius: 50%;
+        background: #dbeafe;
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 27px;
+    }
+
+    .student-info {
+        position: relative;
+        z-index: 1;
+    }
+
+    .student-info h2 {
+        margin: 0 0 4px;
+        font-size: 23px;
+        font-weight: 750;
+    }
+
+    .student-info p {
+        margin: 0 0 14px;
+        color: #dbeafe;
+        font-size: 14px;
+    }
+
+    .student-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .student-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.13);
+        font-size: 12px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 26px;
+    }
+
+    .stat-card {
+        position: relative;
+        min-height: 155px;
+        padding: 22px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid rgba(226,232,240,.65);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .035);
+    }
+
+    .stat-card.blue { background: linear-gradient(135deg, #f4f7ff, #eef3ff); }
+    .stat-card.green { background: linear-gradient(135deg, #f1fdf8, #eafaf4); }
+    .stat-card.yellow { background: linear-gradient(135deg, #fffdf5, #fff8e9); }
+
+    .stat-icon {
+        width: 47px;
+        height: 47px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        font-size: 19px;
+        color: #2563eb;
+        background: #e3edff;
+    }
+
+    .green .stat-icon { color: #10a97c; background: #d8f8e9; }
+    .yellow .stat-icon { color: #c98209; background: #fff0bf; }
+
+    .stat-value {
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .stat-label {
+        color: #7b8797;
+        font-size: 13px;
+    }
+
+    .stat-trend {
+        position: absolute;
+        right: 18px;
+        top: 24px;
+        color: #18a779;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+
+    .dashboard-card {
+        background: #fff;
+        border: 1px solid rgba(226,232,240,.7);
+        border-radius: 15px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .035);
+        padding: 25px;
+    }
+
+    .dashboard-card,
+    .stat-card {
+        transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .dashboard-card:hover,
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(36, 71, 184, .18);
+        box-shadow: 0 16px 32px rgba(36, 71, 184, .12);
+    }
+
+    .student-banner {
+        transition: transform .22s ease, box-shadow .22s ease;
+    }
+
+    .student-banner:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 30px rgba(36, 71, 184, .22);
+    }
+
+    .card-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .card-heading h3 {
+        font-size: 18px;
+        margin: 0;
+        font-weight: 750;
+    }
+
+    .card-heading p {
+        margin: 5px 0 0;
+        color: #a0aab8;
+        font-size: 13px;
+    }
+
+    .card-link {
+        color: #3970cb;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .attendance-chart {
+        height: 205px;
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid #edf2f7;
+        background: repeating-linear-gradient(to bottom, transparent 0 39px, #f0f4f8 40px);
+    }
+
+    .attendance-chart svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    .chart-area { fill: rgba(56, 190, 153, .12); }
+    .chart-line { fill: none; stroke: #20b889; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-dot { fill: white; stroke: #20b889; stroke-width: 3; }
+
+    .grade-layout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        min-height: 205px;
+    }
+
+    .grade-donut {
+        width: 166px;
+        height: 166px;
+        flex: 0 0 166px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: conic-gradient(#10b981 0 28%, #3b82f6 28% 63%, #f59e0b 63% 85%, #f97316 85% 95%, #ef4444 95% 100%);
+    }
+
+    .grade-donut::before {
+        content: "";
+        grid-area: 1 / 1;
+        width: 106px;
+        height: 106px;
+        border-radius: 50%;
+        background: white;
+    }
+
+    .grade-donut-content {
+        grid-area: 1 / 1;
+        z-index: 1;
+        text-align: center;
+    }
+
+    .grade-donut-content strong { display: block; font-size: 25px; }
+    .grade-donut-content span { color: #a0aab8; font-size: 12px; }
+
+    .legend { display: grid; gap: 10px; }
+    .legend-row { display: flex; align-items: center; gap: 9px; color: #8d98a8; font-size: 13px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    .list-card { min-height: 360px; }
+    .list-row { display: flex; align-items: center; gap: 13px; padding: 15px 0; border-bottom: 1px solid #f0f3f7; }
+    .list-row:last-child { border-bottom: 0; }
+    .subject-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: #2563eb; background: #e4efff; flex: 0 0 40px; }
+    .list-main { min-width: 0; flex: 1; }
+    .list-main strong { display: block; font-size: 14px; }
+    .list-main small { display: block; color: #a0aab8; font-size: 12px; margin-top: 3px; }
+    .list-score { text-align: right; font-size: 14px; font-weight: 750; }
+    .grade-badge { display: block; margin-top: 4px; padding: 3px 9px; border-radius: 12px; color: #19a879; background: #edfff7; border: 1px solid #c6f2df; font-size: 11px; text-align: center; }
+
+    .schedule-row { display: grid; grid-template-columns: 68px 1fr auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #f1f4f8; }
+    .schedule-row:last-child { border-bottom: 0; }
+    .schedule-time { color: #a0aab8; font-size: 11px; text-align: center; }
+    .schedule-time i { display: block; color: #aab5c3; font-size: 16px; margin-bottom: 3px; }
+    .schedule-subject strong { display: block; font-size: 14px; }
+    .schedule-subject small { color: #a0aab8; font-size: 12px; }
+    .schedule-room { color: #a0aab8; font-size: 12px; white-space: nowrap; }
+
+    .teacher-note { display: flex; gap: 12px; padding: 12px 0 20px; border-bottom: 1px solid #f1f4f8; }
+    .teacher-note:last-child { border-bottom: 0; padding-bottom: 0; }
+    .teacher-avatar { width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 38px; border-radius: 50%; color: white; background: #3984e8; font-weight: 700; font-size: 12px; }
+    .teacher-note strong { font-size: 13px; }
+    .teacher-note small { display: block; color: #a0aab8; font-size: 11px; }
+    .teacher-note p { margin: 10px 0 0; color: #667384; font-size: 13px; line-height: 1.55; }
+    .note-date { margin-left: auto; color: #a0aab8; font-size: 11px; white-space: nowrap; }
+
+    .announcement { padding: 13px 0; border-bottom: 1px solid #f1f4f8; }
+    .announcement:last-child { border-bottom: 0; }
+    .announcement-meta { display: flex; align-items: center; gap: 9px; color: #a0aab8; font-size: 11px; }
+    .announcement-tag { padding: 4px 9px; border-radius: 9px; color: #5375a8; background: #edf4ff; }
+    .announcement h4 { margin: 9px 0 4px; font-size: 14px; }
+    .announcement p { margin: 0; color: #9aa5b3; font-size: 12px; line-height: 1.5; }
+
+    @@media (max-width: 1100px) {
+        .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    @@media (max-width: 700px) {
+        .parent-dashboard { padding: 15px; }
+        .dashboard-toolbar { align-items: flex-start; }
+        .student-banner { align-items: flex-start; flex-direction: column; }
+        .stats-grid { grid-template-columns: 1fr; }
+        .grade-layout { flex-direction: column; }
+        .schedule-row { grid-template-columns: 55px 1fr; }
+        .schedule-room { display: none; }
+    }
+</style>
+
+<div class="parent-dashboard">
+    <header class="dashboard-toolbar">
+        <div class="dashboard-title">
+            <h1>Parent Portal</h1>
+            <p>Home / Parent Portal</p>
+        </div>
+    </header>
+
+    <section class="student-banner">
+        <div class="student-avatar">ET</div>
+        <div class="student-info">
+            <h2>Emma Thompson</h2>
+            <p>Grade 10 - A · Student ID: S001</p>
+            <div class="student-pills">
+                <span class="student-pill"><i class="fa-solid fa-award"></i> GPA: 3.85</span>
+                <span class="student-pill"><i class="fa-regular fa-calendar-check"></i> 96% Attendance</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card blue">
+            <span class="stat-trend">↗ +0.12</span>
+            <div class="stat-icon"><i class="fa-solid fa-award"></i></div>
+            <div class="stat-value">3.85</div>
+            <div class="stat-label">Current GPA</div>
+        </article>
+        <article class="stat-card green">
+            <div class="stat-icon"><i class="fa-regular fa-calendar-check"></i></div>
+            <div class="stat-value">96%</div>
+            <div class="stat-label">Attendance</div>
+        </article>
+        <article class="stat-card yellow">
+            <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+            <div class="stat-value">4</div>
+            <div class="stat-label">Subjects</div>
+        </article>
+        <article class="stat-card blue">
+            <span class="stat-trend">↗ +5%</span>
+            <div class="stat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="stat-value">90%</div>
+            <div class="stat-label">Avg Score</div>
+        </article>
+    </section>
+
+    <section class="dashboard-grid">
+        <article class="dashboard-card">
+            <div class="card-heading">
+                <div><h3>Attendance Trend</h3><p>Monthly attendance rate</p></div>
+            </div>
+            <div class="attendance-chart" aria-label="Attendance trend chart">
+                <svg viewBox="0 0 760 205" preserveAspectRatio="none" role="img">
+                    <path class="chart-area" d="M0 80 L150 73 L300 87 L455 70 L610 82 L760 67 L760 205 L0 205 Z"></path>
+                    <path class="chart-line" d="M0 80 L150 73 L300 87 L455 70 L610 82 L760 67"></path>
+                    <circle class="chart-dot" cx="0" cy="80" r="7"></circle>
+                    <circle class="chart-dot" cx="150" cy="73" r="7"></circle>
+                    <circle class="chart-dot" cx="300" cy="87" r="7"></circle>
+                    <circle class="chart-dot" cx="455" cy="70" r="7"></circle>
+                    <circle class="chart-dot" cx="610" cy="82" r="7"></circle>
+                    <circle class="chart-dot" cx="760" cy="67" r="7"></circle>
+                </svg>
+            </div>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="card-heading">
+                <div><h3>Grade Overview</h3></div>
+            </div>
+            <div class="grade-layout">
+                <div class="grade-donut">
+                    <div class="grade-donut-content"><strong>3.9</strong><span>GPA</span></div>
+                </div>
+                <div class="legend">
+                    <div class="legend-row"><span class="legend-dot" style="background:#10b981;"></span>A&nbsp; 28%</div>
+                    <div class="legend-row"><span class="legend-dot" style="background:#3b82f6;"></span>B&nbsp; 35%</div>
+                    <div class="legend-row"><span class="legend-dot" style="background:#f59e0b;"></span>C&nbsp; 22%</div>
+                    <div class="legend-row"><span class="legend-dot" style="background:#f97316;"></span>D&nbsp; 10%</div>
+                    <div class="legend-row"><span class="legend-dot" style="background:#ef4444;"></span>F&nbsp; 5%</div>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-grid">
+        <article class="dashboard-card list-card">
+            <div class="card-heading">
+                <div><h3>Recent Grades</h3><p>Latest examination results</p></div>
+                <a class="card-link" href="#">View All</a>
+            </div>
+            <div class="list-row"><span class="subject-icon"><i class="fa-solid fa-book-open"></i></span><div class="list-main"><strong>Mathematics</strong><small>Midterm Exam</small></div><div class="list-score">92/100<span class="grade-badge">A</span></div></div>
+            <div class="list-row"><span class="subject-icon"><i class="fa-solid fa-book-open"></i></span><div class="list-main"><strong>Physics</strong><small>Midterm Exam</small></div><div class="list-score">88/100<span class="grade-badge">B+</span></div></div>
+            <div class="list-row"><span class="subject-icon"><i class="fa-solid fa-book-open"></i></span><div class="list-main"><strong>English Literature</strong><small>Midterm Exam</small></div><div class="list-score">95/100<span class="grade-badge">A+</span></div></div>
+            <div class="list-row"><span class="subject-icon"><i class="fa-solid fa-book-open"></i></span><div class="list-main"><strong>History</strong><small>Midterm Exam</small></div><div class="list-score">85/100<span class="grade-badge">B</span></div></div>
+        </article>
+
+        <article class="dashboard-card list-card">
+            <div class="card-heading">
+                <div><h3>Today's Schedule</h3><p>Monday's classes</p></div>
+                <a class="card-link" href="#">Full Timetable</a>
+            </div>
+            <div class="schedule-row"><div class="schedule-time"><i class="fa-regular fa-clock"></i>08:00</div><div class="schedule-subject"><strong>Mathematics</strong><small><i class="fa-regular fa-user"></i> Dr. Rachel Green</small></div><div class="schedule-room"><i class="fa-solid fa-location-dot"></i> Room 201</div></div>
+            <div class="schedule-row"><div class="schedule-time"><i class="fa-regular fa-clock"></i>08:55</div><div class="schedule-subject"><strong>Physics</strong><small><i class="fa-regular fa-user"></i> Prof. James Carter</small></div><div class="schedule-room"><i class="fa-solid fa-location-dot"></i> Room 201</div></div>
+            <div class="schedule-row"><div class="schedule-time"><i class="fa-regular fa-clock"></i>09:50</div><div class="schedule-subject"><strong>English Literature</strong><small><i class="fa-regular fa-user"></i> Ms. Hannah White</small></div><div class="schedule-room"><i class="fa-solid fa-location-dot"></i> Room 201</div></div>
+            <div class="schedule-row"><div class="schedule-time"><i class="fa-regular fa-clock"></i>10:45</div><div class="schedule-subject"><strong>History</strong><small><i class="fa-regular fa-user"></i> Mr. Daniel Clark</small></div><div class="schedule-room"><i class="fa-solid fa-location-dot"></i> Room 201</div></div>
+            <div class="schedule-row"><div class="schedule-time"><i class="fa-regular fa-clock"></i>11:40</div><div class="schedule-subject"><strong>Break</strong><small><i class="fa-regular fa-user"></i></small></div><div class="schedule-room"><i class="fa-solid fa-location-dot"></i> Cafeteria</div></div>
+        </article>
+    </section>
+
+    <section class="dashboard-grid">
+        <article class="dashboard-card">
+            <div class="card-heading"><div><h3>Teacher Notes</h3><p>Feedback from teachers</p></div></div>
+            <div class="teacher-note"><span class="teacher-avatar">DR</span><div><strong>Dr. Rachel Green</strong><small>Mathematics</small><p>Emma continues to show excellent problem-solving skills. She should focus on advanced calculus topics.</p></div><span class="note-date">2 days ago</span></div>
+            <div class="teacher-note"><span class="teacher-avatar">JC</span><div><strong>Prof. James Carter</strong><small>Physics</small><p>Excellent participation in class and a strong performance in the latest exam.</p></div><span class="note-date">5 days ago</span></div>
+        </article>
+
+        <article class="dashboard-card">
+            <div class="card-heading"><div><h3>School Announcements</h3><p>Latest news</p></div><a class="card-link" href="#">View All</a></div>
+            <div class="announcement"><div class="announcement-meta"><span class="announcement-tag">academic</span><span>2026-09-08</span></div><h4>Midterm Examination Schedule Released</h4><p>The midterm examination schedule for Fall 2026 has been published.</p></div>
+            <div class="announcement"><div class="announcement-meta"><span class="announcement-tag">event</span><span>2026-09-05</span></div><h4>Parent-Teacher Meeting</h4><p>Parents are invited to attend the upcoming parent-teacher meeting.</p></div>
+        </article>
+    </section>
+</div>

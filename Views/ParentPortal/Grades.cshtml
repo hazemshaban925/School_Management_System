@@ -1,0 +1,237 @@
+@{
+    ViewData["Title"] = "Grades";
+}
+
+<div class="container-fluid px-4 py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Official Report Card</h2>
+            <p class="text-muted mb-0">
+                Term Grade Summary & Pass/Fail Status
+            </p>
+        </div>
+
+        <button onclick="window.print()"
+                class="btn btn-outline-primary rounded-3 px-4">
+            <i class="fa-solid fa-print me-2"></i>
+            Print Report Card
+        </button>
+
+    </div>
+
+    <!-- Student Info -->
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-4">
+                <span class="text-muted d-block">
+                    Student Name
+                </span>
+
+                <h4 class="fw-bold mb-0">
+                    Emma Thompson
+                </h4>
+            </div>
+
+            <div class="col-md-3">
+                <span class="text-muted d-block">
+                    Student Code
+                </span>
+
+                <h4 class="fw-bold mb-0">
+                    S001
+                </h4>
+            </div>
+
+            <div class="col-md-3">
+                <span class="text-muted d-block">
+                    Class
+                </span>
+
+                <h4 class="fw-bold mb-0">
+                    Grade 10 - A
+                </h4>
+            </div>
+
+            <div class="col-md-2 text-end">
+
+                <span class="text-muted d-block">
+                    Status
+                </span>
+
+                <span class="badge bg-success px-3 py-2 fs-6">
+                    PASS
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Subjects -->
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+        <h4 class="fw-bold mb-3">
+            Subject Breakdown
+        </h4>
+
+        <div class="table-responsive">
+
+            <table class="table table-striped align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Subject</th>
+                        <th>Combined Score</th>
+                        <th>Letter Grade</th>
+                        <th>Result</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td class="fw-semibold">Mathematics</td>
+                        <td>92 / 100</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                A+
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-success fw-bold">
+                                Pass
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="fw-semibold">Physics</td>
+                        <td>88 / 100</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                A
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-success fw-bold">
+                                Pass
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="fw-semibold">English Literature</td>
+                        <td>95 / 100</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                A+
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-success fw-bold">
+                                Pass
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">History</td>
+                        <td>85 / 100</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                B
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-success fw-bold">
+                                Pass
+                            </span>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Summary -->
+
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+
+        <div class="row text-center">
+
+            <div class="col-md-4">
+
+                <span class="text-muted d-block">
+                    Total Score
+                </span>
+
+                <h1 class="fw-bold">
+                    273 / 300
+                </h1>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <span class="text-muted d-block">
+                    Overall Percentage
+                </span>
+
+                <h1 class="fw-bold text-primary">
+                    91%
+                </h1>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <span class="text-muted d-block">
+                    Overall Grade
+                </span>
+
+                <h1 class="fw-bold text-success">
+                    A
+                </h1>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+@@media print {
+
+    .sidebar,
+    .sidebar-wrapper,
+    .btn,
+    nav,
+    header,
+    footer {
+        display: none !important;
+    }
+
+    .container-fluid {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    body {
+        background: white !important;
+    }
+}
+</style>

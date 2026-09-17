@@ -17,6 +17,7 @@
                             || currentController == "Classes"
                             || currentController == "Subjects"
                             || currentController == "Announcements"
+                            || currentController == "ParentPortal"
                             || currentController == "Account"
                             || currentController == "Profile"
                             || currentController == "Grades"
@@ -187,6 +188,57 @@
 
                 <div class="flex-grow-1 overflow-auto p-3">
 
+                @if (currentUserRole == "Parent")
+{
+    <div class="fw-bold small mb-2 px-2 text-uppercase"
+         style="color:#94a3b8; letter-spacing:1px;">
+        Parent Portal
+    </div>
+
+    <ul class="nav nav-pills flex-column sidebar-nav mb-4">
+
+        <li class="nav-item">
+            <a asp-controller="ParentPortal"
+               asp-action="Index"
+
+               class="nav-link">
+                <i class="fa-solid fa-chart-line me-2"></i>
+                Dashboard
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a asp-controller="ParentPortal"
+               asp-action="Grades"
+               class="nav-link">
+                <i class="fa-solid fa-graduation-cap me-2"></i>
+                Grades
+            </a>
+        </li>
+
+
+        <li class="nav-item">
+            <a asp-controller="ParentPortal"
+               asp-action="Announcements"
+               class="nav-link">
+                <i class="fa-solid fa-bullhorn me-2"></i>
+                Announcements
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="@userProfileTarget"
+               class="nav-link">
+                <i class="fa-solid fa-user me-2"></i>
+                Profile
+            </a>
+        </li>
+
+    </ul>
+}
+else
+{
+
                     <div class="fw-bold small mb-2 px-2 text-uppercase"
                          style="color:#94a3b8; letter-spacing:1px;">
                         Main
@@ -301,11 +353,9 @@
 
                     <ul class="nav nav-pills flex-column sidebar-nav">
 
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="fa-solid fa-users me-2"></i>
-                                Parents
-                            </a>
+                        
+
+                    
 <li class="nav-item">
     <a asp-controller="Users" asp-action="Index" class="nav-link">
         <i class="fa-solid fa-user-cog me-2"></i>
@@ -319,17 +369,11 @@
                             </a>
                         </li>
 
-<li class="nav-item">
-                            <a href="@Url.Action("Profile", "Account")"
-                               class="nav-link @(currentController == "Account" ? "active" : "")">
-                                <i class="fa-solid fa-gear me-2"></i>
-                                Settings
-                            </a>
-                        </li>
+
                         
 
                     </ul>
-
+                  }
                 </div>
 
                 <div class="border-top border-secondary border-opacity-25 p-3">
@@ -575,12 +619,7 @@
                     </div>
 
                     <ul class="nav nav-pills sidebar-nav flex-column">
-                        <li class="nav-item mb-1">
-                            <a href="#" class="nav-link">
-                                <i class="fa-solid fa-users me-2"></i>
-                                Parents
-                            </a>
-                        </li>
+
 
                         <li class="nav-item mb-1">
                             <a href="#" class="nav-link">

@@ -6,10 +6,12 @@ namespace School_Management_System.Models
 
         public int StudentId { get; set; }
 
-        public Student Student { get; set; }
+        public Student? Student { get; set; }
 
         public DateTime Date { get; set; }
 
         public bool IsPresent { get; set; }
+
+        public string? Notes { get; set; }
     }
 }
